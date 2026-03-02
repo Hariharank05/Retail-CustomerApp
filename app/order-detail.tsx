@@ -1,0 +1,311 @@
+// app/order-detail.tsx - Order Detail Screen
+import React from 'react';
+import {
+  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  SafeAreaView, StatusBar,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
+import ordersData from '@/data/orders.json';
+
+const STATUS_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
+  delivered: { color: COLORS.primary, bg: '#E8F5E9', icon: 'check-circle' },
+  out_for_delivery: { color: COLORS.status.info, bg: '#E3F2FD', icon: 'truck-delivery' },
+  preparing: { color: COLORS.status.warning, bg: '#FFF3E0', icon: 'food' },
+  confirmed: { color: COLORS.secondary, bg: '#E0F2F1', icon: 'clipboard-check' },
+  cancelled: { color: COLORS.status.error, bg: '#FFEBEE', icon: 'close-circle' },
+};
+
+export default function OrderDetailScreen() {
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+
+  const order = ordersData.find(o => o.id === id);
+
+  if (!order) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
+            <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Order Not Found</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const statusConf = STATUS_CONFIG[order.status] || STATUS_CONFIG.confirmed;
+  const formatDate = (dateStr: string) => {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
+            <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Order #{order.id}</Text>
+        </View>
+
+        {/* Status Banner */}
+        <View style={[styles.statusBanner, { backgroundColor: statusConf.bg }]}>
+          <Icon name={statusConf.icon as any} size={28} color={statusConf.color} />
+          <View style={{ marginLeft: 12 }}>
+            <Text style={[styles.statusTitle, { color: statusConf.color }]}>
+              {order.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+            </Text>
+            <Text style={styles.statusDate}>{formatDate(order.createdAt)}</Text>
+          </View>
+          {(order.status === 'out_for_delivery' || order.status === 'preparing') && (
+            <TouchableOpacity
+              style={styles.trackBtn}
+              onPress={() => router.push({ pathname: '/order-tracking', params: { id: order.id } })}
+            >
+              <Text style={styles.trackBtnText}>Track</Text>
+              <Icon name="chevron-right" size={16} color={COLORS.primary} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Store Info */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Store</Text>
+          <View style={styles.storeCard}>
+            <Icon name="store" size={22} color={COLORS.primary} />
+            <View style={{ marginLeft: 10 }}>
+              <Text style={styles.storeName}>{order.store}</Text>
+              <Text style={styles.storeSlot}>{order.deliverySlot} delivery</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Items */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Items ({order.items.length})</Text>
+          {order.items.map((item, idx) => (
+            <View key={idx} style={styles.itemRow}>
+              <Text style={styles.itemEmoji}>{item.emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.itemName}>{item.name}</Text>
+                <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
+              </View>
+              <Text style={styles.itemPrice}>{'\u20B9'}{item.price * item.quantity}</Text>
+            </View>
+          ))}
+        </View>
+
+        {/* Delivery Address */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Delivery Address</Text>
+          <View style={styles.addressCard}>
+            <Icon name="map-marker" size={18} color={COLORS.primary} />
+            <Text style={styles.addressText}>{order.deliveryAddress}</Text>
+          </View>
+        </View>
+
+        {/* Delivery Partner */}
+        {order.deliveryPartner && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Delivery Partner</Text>
+            <View style={styles.partnerCard}>
+              <View style={styles.partnerAvatar}>
+                <Icon name="account" size={24} color={COLORS.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.partnerName}>{order.deliveryPartner.name}</Text>
+                <View style={styles.partnerRow}>
+                  <Icon name="star" size={12} color="#FFB300" />
+                  <Text style={styles.partnerRating}>{order.deliveryPartner.rating}</Text>
+                  <Text style={styles.partnerDot}>{'\u2022'}</Text>
+                  <Text style={styles.partnerVehicle}>{order.deliveryPartner.vehicle}</Text>
+                </View>
+              </View>
+              <TouchableOpacity style={styles.callBtn}>
+                <Icon name="phone" size={18} color={COLORS.primary} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {/* Order Timeline */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Order Timeline</Text>
+          {order.timeline.map((step, idx) => (
+            <View key={idx} style={styles.timelineRow}>
+              <View style={styles.timelineLeft}>
+                <View style={[styles.timelineDot, step.completed && styles.timelineDotDone]} />
+                {idx < order.timeline.length - 1 && (
+                  <View style={[styles.timelineLine, step.completed && styles.timelineLineDone]} />
+                )}
+              </View>
+              <View style={styles.timelineContent}>
+                <Text style={[styles.timelineStatus, step.completed && styles.timelineStatusDone]}>
+                  {step.status}
+                </Text>
+                <Text style={styles.timelineDesc}>{step.description}</Text>
+                {step.time !== '' && <Text style={styles.timelineTime}>{step.time}</Text>}
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Bill Summary */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Bill Summary</Text>
+          <View style={styles.billCard}>
+            <View style={styles.billRow}>
+              <Text style={styles.billLabel}>Subtotal</Text>
+              <Text style={styles.billValue}>{'\u20B9'}{order.subtotal}</Text>
+            </View>
+            <View style={styles.billRow}>
+              <Text style={styles.billLabel}>Delivery Fee</Text>
+              <Text style={[styles.billValue, order.deliveryFee === 0 && { color: COLORS.primary }]}>
+                {order.deliveryFee === 0 ? 'FREE' : `\u20B9${order.deliveryFee}`}
+              </Text>
+            </View>
+            {order.discount > 0 && (
+              <View style={styles.billRow}>
+                <Text style={[styles.billLabel, { color: COLORS.primary }]}>
+                  Discount {order.couponCode ? `(${order.couponCode})` : ''}
+                </Text>
+                <Text style={[styles.billValue, { color: COLORS.primary }]}>-{'\u20B9'}{order.discount}</Text>
+              </View>
+            )}
+            <View style={styles.billDivider} />
+            <View style={styles.billRow}>
+              <Text style={styles.billTotal}>Total Paid</Text>
+              <Text style={styles.billTotalValue}>{'\u20B9'}{order.total}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Reorder Button */}
+        {order.status === 'delivered' && (
+          <TouchableOpacity style={styles.reorderBtn}>
+            <LinearGradient colors={COLORS.gradient.primary} style={styles.reorderGrad}>
+              <Icon name="replay" size={18} color="#FFF" />
+              <Text style={styles.reorderText}>Reorder</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.background },
+  header: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
+    paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
+    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+  },
+  back: { marginRight: SPACING.md },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
+
+  statusBanner: {
+    flexDirection: 'row', alignItems: 'center',
+    padding: SPACING.base, margin: SPACING.base,
+    borderRadius: RADIUS.lg,
+  },
+  statusTitle: { fontSize: 16, fontWeight: '700' },
+  statusDate: { fontSize: 12, color: COLORS.text.muted, marginTop: 2 },
+  trackBtn: {
+    flexDirection: 'row', alignItems: 'center', marginLeft: 'auto',
+    backgroundColor: '#FFF', borderRadius: RADIUS.full,
+    paddingHorizontal: 12, paddingVertical: 6,
+  },
+  trackBtnText: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
+
+  section: { paddingHorizontal: SPACING.base, marginBottom: 20 },
+  sectionTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginBottom: 10 },
+
+  storeCard: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
+    borderRadius: RADIUS.lg, padding: SPACING.md,
+    borderWidth: 1, borderColor: COLORS.border,
+  },
+  storeName: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary },
+  storeSlot: { fontSize: 12, color: COLORS.text.muted },
+
+  itemRow: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
+    borderRadius: RADIUS.md, padding: SPACING.sm, marginBottom: 6,
+    borderWidth: 1, borderColor: COLORS.border,
+  },
+  itemEmoji: { fontSize: 24, marginRight: 10 },
+  itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
+  itemUnit: { fontSize: 12, color: COLORS.text.muted },
+  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+
+  addressCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    padding: SPACING.md, borderWidth: 1, borderColor: COLORS.border,
+  },
+  addressText: { fontSize: 14, color: COLORS.text.secondary, flex: 1 },
+
+  partnerCard: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
+    borderRadius: RADIUS.lg, padding: SPACING.md,
+    borderWidth: 1, borderColor: COLORS.border,
+  },
+  partnerAvatar: {
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: '#E8F5E9', justifyContent: 'center', alignItems: 'center',
+  },
+  partnerName: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary, marginLeft: 10 },
+  partnerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 10, marginTop: 2 },
+  partnerRating: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary },
+  partnerDot: { color: COLORS.text.muted },
+  partnerVehicle: { fontSize: 12, color: COLORS.text.muted },
+  callBtn: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: '#E8F5E9', justifyContent: 'center', alignItems: 'center',
+  },
+
+  timelineRow: { flexDirection: 'row', minHeight: 60 },
+  timelineLeft: { width: 30, alignItems: 'center' },
+  timelineDot: {
+    width: 12, height: 12, borderRadius: 6,
+    backgroundColor: COLORS.border, marginTop: 4,
+  },
+  timelineDotDone: { backgroundColor: COLORS.primary },
+  timelineLine: {
+    width: 2, flex: 1, backgroundColor: COLORS.border, marginVertical: 4,
+  },
+  timelineLineDone: { backgroundColor: COLORS.primary },
+  timelineContent: { flex: 1, marginLeft: 10, paddingBottom: 16 },
+  timelineStatus: { fontSize: 14, fontWeight: '700', color: COLORS.text.muted },
+  timelineStatusDone: { color: COLORS.text.primary },
+  timelineDesc: { fontSize: 12, color: COLORS.text.muted, marginTop: 2 },
+  timelineTime: { fontSize: 11, color: COLORS.primary, fontWeight: '600', marginTop: 2 },
+
+  billCard: {
+    backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    padding: SPACING.base, ...SHADOW.sm,
+    borderWidth: 1, borderColor: COLORS.border,
+  },
+  billRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  billLabel: { fontSize: 14, color: COLORS.text.secondary },
+  billValue: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
+  billDivider: { height: 1, backgroundColor: COLORS.border, marginVertical: 8 },
+  billTotal: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary },
+  billTotalValue: { fontSize: 16, fontWeight: '800', color: COLORS.primary },
+
+  reorderBtn: { marginHorizontal: SPACING.base, borderRadius: RADIUS.full, overflow: 'hidden' },
+  reorderGrad: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 8, paddingVertical: 14,
+  },
+  reorderText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+});

@@ -1,0 +1,131 @@
+[
+  {
+    "id": "ORD1001",
+    "items": [
+      { "id": "1", "name": "Tomato", "emoji": "\ud83c\udf45", "price": 40, "quantity": 2, "unit": "1 kg" },
+      { "id": "3", "name": "Milk", "emoji": "\ud83e\udd5b", "price": 60, "quantity": 1, "unit": "1 litre" },
+      { "id": "6", "name": "Bread", "emoji": "\ud83c\udf5e", "price": 35, "quantity": 1, "unit": "1 pack" }
+    ],
+    "store": "Fresh & More",
+    "storeId": "1",
+    "status": "delivered",
+    "total": 175,
+    "subtotal": 175,
+    "deliveryFee": 0,
+    "discount": 0,
+    "deliverySlot": "ASAP",
+    "deliveryAddress": "42, Anna Nagar, Coimbatore",
+    "createdAt": "2026-03-01T10:30:00Z",
+    "estimatedDelivery": "25 min",
+    "deliveryPartner": { "name": "Karthik S", "phone": "9876543212", "rating": 4.8, "vehicle": "Bike" },
+    "timeline": [
+      { "status": "Order Placed", "time": "10:30 AM", "description": "Your order has been placed successfully", "completed": true },
+      { "status": "Confirmed", "time": "10:32 AM", "description": "Store confirmed your order", "completed": true },
+      { "status": "Preparing", "time": "10:35 AM", "description": "Store is packing your items", "completed": true },
+      { "status": "Out for Delivery", "time": "10:50 AM", "description": "Karthik is on the way", "completed": true },
+      { "status": "Delivered", "time": "11:05 AM", "description": "Order delivered successfully!", "completed": true }
+    ]
+  },
+  {
+    "id": "ORD1002",
+    "items": [
+      { "id": "5", "name": "Rice", "emoji": "\ud83c\udf5a", "price": 75, "quantity": 2, "unit": "1 kg" },
+      { "id": "4", "name": "Onion", "emoji": "\ud83e\uddc5", "price": 30, "quantity": 3, "unit": "1 kg" },
+      { "id": "9", "name": "Paneer", "emoji": "\ud83e\uddc0", "price": 120, "quantity": 1, "unit": "200 g" },
+      { "id": "16", "name": "Turmeric Powder", "emoji": "\ud83c\udf1f", "price": 45, "quantity": 1, "unit": "100 g" }
+    ],
+    "store": "Green Basket",
+    "storeId": "3",
+    "status": "out_for_delivery",
+    "total": 375,
+    "subtotal": 405,
+    "deliveryFee": 0,
+    "discount": 30,
+    "couponCode": "FREEDEL",
+    "deliverySlot": "Morning",
+    "deliveryAddress": "15, Lakshmi Street, R.S. Puram, Coimbatore",
+    "createdAt": "2026-03-02T08:15:00Z",
+    "estimatedDelivery": "20 min",
+    "deliveryPartner": { "name": "Murugan K", "phone": "9876543215", "rating": 4.6, "vehicle": "Bike" },
+    "timeline": [
+      { "status": "Order Placed", "time": "8:15 AM", "description": "Your order has been placed successfully", "completed": true },
+      { "status": "Confirmed", "time": "8:18 AM", "description": "Store confirmed your order", "completed": true },
+      { "status": "Preparing", "time": "8:22 AM", "description": "Store is packing your items", "completed": true },
+      { "status": "Out for Delivery", "time": "8:40 AM", "description": "Murugan is on the way", "completed": true },
+      { "status": "Delivered", "time": "", "description": "Waiting for delivery", "completed": false }
+    ]
+  },
+  {
+    "id": "ORD1003",
+    "items": [
+      { "id": "2", "name": "Banana", "emoji": "\ud83c\udf4c", "price": 35, "quantity": 2, "unit": "1 dozen" },
+      { "id": "11", "name": "Apple", "emoji": "\ud83c\udf4e", "price": 160, "quantity": 1, "unit": "1 kg" },
+      { "id": "12", "name": "Yogurt", "emoji": "\ud83e\udd63", "price": 50, "quantity": 2, "unit": "500 ml" }
+    ],
+    "store": "Daily Needs",
+    "storeId": "2",
+    "status": "preparing",
+    "total": 330,
+    "subtotal": 330,
+    "deliveryFee": 30,
+    "discount": 30,
+    "couponCode": "FREEDEL",
+    "deliverySlot": "Afternoon",
+    "deliveryAddress": "42, Anna Nagar, Coimbatore",
+    "createdAt": "2026-03-02T11:45:00Z",
+    "estimatedDelivery": "35 min",
+    "timeline": [
+      { "status": "Order Placed", "time": "11:45 AM", "description": "Your order has been placed successfully", "completed": true },
+      { "status": "Confirmed", "time": "11:48 AM", "description": "Store confirmed your order", "completed": true },
+      { "status": "Preparing", "time": "11:52 AM", "description": "Store is packing your items", "completed": true },
+      { "status": "Out for Delivery", "time": "", "description": "Waiting for pickup", "completed": false },
+      { "status": "Delivered", "time": "", "description": "Waiting for delivery", "completed": false }
+    ]
+  },
+  {
+    "id": "ORD0998",
+    "items": [
+      { "id": "8", "name": "Orange", "emoji": "\ud83c\udf4a", "price": 90, "quantity": 1, "unit": "1 kg" },
+      { "id": "7", "name": "Carrot", "emoji": "\ud83e\udd55", "price": 45, "quantity": 2, "unit": "1 kg" }
+    ],
+    "store": "Fresh & More",
+    "storeId": "1",
+    "status": "delivered",
+    "total": 180,
+    "subtotal": 180,
+    "deliveryFee": 30,
+    "discount": 30,
+    "deliverySlot": "Evening",
+    "deliveryAddress": "42, Anna Nagar, Coimbatore",
+    "createdAt": "2026-02-27T17:20:00Z",
+    "timeline": [
+      { "status": "Order Placed", "time": "5:20 PM", "description": "Your order has been placed successfully", "completed": true },
+      { "status": "Confirmed", "time": "5:22 PM", "description": "Store confirmed your order", "completed": true },
+      { "status": "Preparing", "time": "5:25 PM", "description": "Store is packing your items", "completed": true },
+      { "status": "Out for Delivery", "time": "5:42 PM", "description": "Delivery partner on the way", "completed": true },
+      { "status": "Delivered", "time": "5:58 PM", "description": "Order delivered successfully!", "completed": true }
+    ]
+  },
+  {
+    "id": "ORD0995",
+    "items": [
+      { "id": "3", "name": "Milk", "emoji": "\ud83e\udd5b", "price": 60, "quantity": 2, "unit": "1 litre" },
+      { "id": "6", "name": "Bread", "emoji": "\ud83c\udf5e", "price": 35, "quantity": 1, "unit": "1 pack" },
+      { "id": "12", "name": "Yogurt", "emoji": "\ud83e\udd63", "price": 50, "quantity": 1, "unit": "500 ml" }
+    ],
+    "store": "Metro Grocers",
+    "storeId": "5",
+    "status": "cancelled",
+    "total": 205,
+    "subtotal": 205,
+    "deliveryFee": 30,
+    "discount": 30,
+    "deliverySlot": "Morning",
+    "deliveryAddress": "42, Anna Nagar, Coimbatore",
+    "createdAt": "2026-02-25T09:10:00Z",
+    "timeline": [
+      { "status": "Order Placed", "time": "9:10 AM", "description": "Your order has been placed successfully", "completed": true },
+      { "status": "Cancelled", "time": "9:15 AM", "description": "Order cancelled by customer", "completed": true }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+[
+  { "id": "1", "name": "Fresh & More", "location": "R.S. Puram", "rating": 4.5, "emoji": "\ud83c\udfea", "image": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=500&q=80", "deliveryTime": "20-30 min", "isOpen": true, "minOrder": 100, "deliveryFee": 30 },
+  { "id": "2", "name": "Daily Needs", "location": "Saibaba Colony", "rating": 4.2, "emoji": "\ud83d\uded2", "image": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80", "deliveryTime": "25-35 min", "isOpen": true, "minOrder": 150, "deliveryFee": 25 },
+  { "id": "3", "name": "Green Basket", "location": "Peelamedu", "rating": 4.7, "emoji": "\ud83e\udea8", "image": "https://images.unsplash.com/photo-1543168256-418811576931?auto=format&fit=crop&w=500&q=80", "deliveryTime": "15-25 min", "isOpen": true, "minOrder": 200, "deliveryFee": 0 },
+  { "id": "4", "name": "Urban Harvest", "location": "Gandhipuram", "rating": 4.4, "emoji": "\ud83c\udfec", "image": "https://images.unsplash.com/photo-1601598851547-4302969d0614?auto=format&fit=crop&w=500&q=80", "deliveryTime": "18-28 min", "isOpen": true, "minOrder": 100, "deliveryFee": 20 },
+  { "id": "5", "name": "Metro Grocers", "location": "Race Course", "rating": 4.6, "emoji": "\ud83c\udfea", "image": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=500&q=80", "deliveryTime": "22-32 min", "isOpen": true, "minOrder": 120, "deliveryFee": 30 },
+  { "id": "6", "name": "Farm 2 Home", "location": "Singanallur", "rating": 4.3, "emoji": "\ud83c\udf3e", "image": "https://images.unsplash.com/photo-1518843875459-f738682238a6?auto=format&fit=crop&w=500&q=80", "deliveryTime": "20-35 min", "isOpen": false, "minOrder": 100, "deliveryFee": 35 }
+]

@@ -1,0 +1,10 @@
+{
+  "balance": 245,
+  "transactions": [
+    { "id": "1", "type": "credit", "amount": 25, "description": "Cashback for order #ORD0998", "date": "2026-02-27T11:30:00Z", "orderId": "ORD0998" },
+    { "id": "2", "type": "credit", "amount": 100, "description": "Welcome bonus", "date": "2026-02-20T10:00:00Z" },
+    { "id": "3", "type": "credit", "amount": 50, "description": "Referral reward - Priya S", "date": "2026-02-22T14:00:00Z" },
+    { "id": "4", "type": "debit", "amount": 30, "description": "Used for order #ORD1001", "date": "2026-03-01T10:30:00Z", "orderId": "ORD1001" },
+    { "id": "5", "type": "credit", "amount": 100, "description": "Added via UPI", "date": "2026-02-25T16:00:00Z" }
+  ]
+}

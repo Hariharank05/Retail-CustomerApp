@@ -1,0 +1,379 @@
+// app/checkout.tsx - Checkout Screen
+import React, { useState } from 'react';
+import {
+  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  TextInput, SafeAreaView, StatusBar, Alert,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRouter } from 'expo-router';
+import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
+import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import deliverySlotsData from '@/data/deliverySlots.json';
+
+export default function CheckoutScreen() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const {
+    cartItems, selectedSlot, setSelectedSlot,
+    couponCode, discount, getSubtotal, getDeliveryFee, getTotal,
+    getItemCount, clearCart, applyCoupon,
+  } = useCart();
+
+  const [couponInput, setCouponInput] = useState(couponCode);
+  const [couponMsg, setCouponMsg] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [instructions, setInstructions] = useState('');
+
+  const subtotal = getSubtotal();
+  const deliveryFee = getDeliveryFee();
+  const total = getTotal();
+
+  const handleApplyCoupon = () => {
+    const result = applyCoupon(couponInput);
+    setCouponMsg(result.message);
+  };
+
+  const handlePlaceOrder = () => {
+    if (!selectedSlot) {
+      Alert.alert('Select Delivery Slot', 'Please choose a delivery time slot.');
+      return;
+    }
+    Alert.alert(
+      'Order Placed!',
+      `Your order of ${getItemCount()} items totaling \u20B9${total} has been placed successfully!`,
+      [{
+        text: 'OK',
+        onPress: () => {
+          clearCart();
+          router.replace('/(tabs)/orders');
+        },
+      }]
+    );
+  };
+
+  if (cartItems.length === 0) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
+            <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Checkout</Text>
+        </View>
+        <View style={styles.empty}>
+          <Text style={{ fontSize: 64 }}>{'\ud83d\uded2'}</Text>
+          <Text style={styles.emptyTitle}>Your cart is empty</Text>
+          <TouchableOpacity onPress={() => router.replace('/(tabs)')}>
+            <Text style={styles.emptyLink}>Go shopping</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.back}>
+          <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Checkout</Text>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        {/* Delivery Address */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name="map-marker" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Delivery Address</Text>
+          </View>
+          <View style={styles.addressCard}>
+            <View style={styles.addressRow}>
+              <Icon name="home-outline" size={18} color={COLORS.text.secondary} />
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={styles.addressName}>{user?.name || 'Customer'}</Text>
+                <Text style={styles.addressText}>{user?.address || '42, Anna Nagar, Coimbatore'}</Text>
+                <Text style={styles.addressPhone}>{user?.phone || '9876543210'}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Order Summary */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name="cart-outline" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Order Summary ({getItemCount()} items)</Text>
+          </View>
+          {cartItems.map(item => (
+            <View key={item.id} style={styles.itemRow}>
+              <Text style={styles.itemEmoji}>{item.emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.itemName}>{item.name}</Text>
+                <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
+              </View>
+              <Text style={styles.itemPrice}>{'\u20B9'}{item.price * item.quantity}</Text>
+            </View>
+          ))}
+        </View>
+
+        {/* Delivery Slot */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name="clock-outline" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Delivery Slot</Text>
+          </View>
+          <View style={styles.slotGrid}>
+            {deliverySlotsData.map(slot => (
+              <TouchableOpacity
+                key={slot.id}
+                style={[styles.slotCard, selectedSlot === slot.id && styles.slotSelected]}
+                onPress={() => setSelectedSlot(slot.id)}
+              >
+                <Text style={styles.slotIcon}>{slot.icon}</Text>
+                <Text style={[styles.slotLabel, selectedSlot === slot.id && styles.slotLabelSelected]}>
+                  {slot.label}
+                </Text>
+                <Text style={styles.slotSub}>{slot.sub}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Coupon */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name="ticket-percent-outline" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Apply Coupon</Text>
+          </View>
+          <View style={styles.couponRow}>
+            <TextInput
+              style={styles.couponInput}
+              placeholder="Enter coupon code"
+              placeholderTextColor={COLORS.text.muted}
+              value={couponInput}
+              onChangeText={setCouponInput}
+              autoCapitalize="characters"
+            />
+            <TouchableOpacity style={styles.couponBtn} onPress={handleApplyCoupon}>
+              <Text style={styles.couponBtnText}>Apply</Text>
+            </TouchableOpacity>
+          </View>
+          {couponMsg !== '' && (
+            <Text style={[styles.couponMsg, discount > 0 ? styles.couponSuccess : styles.couponError]}>
+              {couponMsg}
+            </Text>
+          )}
+        </View>
+
+        {/* Special Instructions */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name="note-text-outline" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Special Instructions</Text>
+          </View>
+          <TextInput
+            style={styles.instructionsInput}
+            placeholder="E.g., Ring the bell twice, Leave at door..."
+            placeholderTextColor={COLORS.text.muted}
+            value={instructions}
+            onChangeText={setInstructions}
+            multiline
+            numberOfLines={3}
+          />
+        </View>
+
+        {/* Payment Method */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name="credit-card-outline" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Payment Method</Text>
+          </View>
+          {[
+            { id: 'cod', label: 'Cash on Delivery', icon: 'cash', desc: 'Pay when you receive' },
+            { id: 'upi', label: 'UPI Payment', icon: 'cellphone', desc: 'Google Pay, PhonePe, etc.' },
+            { id: 'wallet', label: 'Wallet Balance', icon: 'wallet', desc: '\u20B9245 available' },
+          ].map(method => (
+            <TouchableOpacity
+              key={method.id}
+              style={[styles.paymentCard, paymentMethod === method.id && styles.paymentSelected]}
+              onPress={() => setPaymentMethod(method.id)}
+            >
+              <Icon name={method.icon as any} size={22} color={paymentMethod === method.id ? COLORS.primary : COLORS.text.muted} />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.paymentLabel}>{method.label}</Text>
+                <Text style={styles.paymentDesc}>{method.desc}</Text>
+              </View>
+              <Icon
+                name={paymentMethod === method.id ? 'radiobox-marked' : 'radiobox-blank'}
+                size={22}
+                color={paymentMethod === method.id ? COLORS.primary : COLORS.text.muted}
+              />
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Bill Summary */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name="receipt" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Bill Summary</Text>
+          </View>
+          <View style={styles.billCard}>
+            <View style={styles.billRow}>
+              <Text style={styles.billLabel}>Subtotal</Text>
+              <Text style={styles.billValue}>{'\u20B9'}{subtotal}</Text>
+            </View>
+            <View style={styles.billRow}>
+              <Text style={styles.billLabel}>Delivery Fee</Text>
+              <Text style={[styles.billValue, deliveryFee === 0 && { color: COLORS.primary }]}>
+                {deliveryFee === 0 ? 'FREE' : `\u20B9${deliveryFee}`}
+              </Text>
+            </View>
+            {discount > 0 && (
+              <View style={styles.billRow}>
+                <Text style={[styles.billLabel, { color: COLORS.primary }]}>Discount</Text>
+                <Text style={[styles.billValue, { color: COLORS.primary }]}>-{'\u20B9'}{discount}</Text>
+              </View>
+            )}
+            <View style={styles.billDivider} />
+            <View style={styles.billRow}>
+              <Text style={styles.billTotal}>Total</Text>
+              <Text style={styles.billTotalValue}>{'\u20B9'}{total}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={{ height: 100 }} />
+      </ScrollView>
+
+      {/* Place Order Button */}
+      <View style={styles.footer}>
+        <View style={styles.footerInfo}>
+          <Text style={styles.footerTotal}>{'\u20B9'}{total}</Text>
+          <Text style={styles.footerItems}>{getItemCount()} items</Text>
+        </View>
+        <TouchableOpacity style={styles.placeOrderBtn} onPress={handlePlaceOrder}>
+          <LinearGradient colors={COLORS.gradient.primary} style={styles.placeOrderGrad}>
+            <Text style={styles.placeOrderText}>Place Order</Text>
+            <Icon name="arrow-right" size={18} color="#FFF" />
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.background },
+  header: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
+    paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
+    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+  },
+  back: { marginRight: SPACING.md },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
+  content: { padding: SPACING.base },
+  empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
+  emptyTitle: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary, marginTop: 16 },
+  emptyLink: { fontSize: 15, color: COLORS.primary, fontWeight: '700', marginTop: 12 },
+
+  section: { marginBottom: 20 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  sectionTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary },
+
+  addressCard: {
+    backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    padding: SPACING.base, ...SHADOW.sm,
+    borderWidth: 1, borderColor: COLORS.border,
+  },
+  addressRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  addressName: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary },
+  addressText: { fontSize: 13, color: COLORS.text.secondary, marginTop: 2 },
+  addressPhone: { fontSize: 13, color: COLORS.text.muted, marginTop: 2 },
+
+  itemRow: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    padding: SPACING.sm, marginBottom: 6,
+    borderWidth: 1, borderColor: COLORS.border,
+  },
+  itemEmoji: { fontSize: 24, marginRight: 10 },
+  itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
+  itemUnit: { fontSize: 12, color: COLORS.text.muted },
+  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+
+  slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  slotCard: {
+    width: '47%', backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    padding: SPACING.md, alignItems: 'center', ...SHADOW.sm,
+    borderWidth: 1.5, borderColor: COLORS.border,
+  },
+  slotSelected: { borderColor: COLORS.primary, backgroundColor: '#E8F5E9' },
+  slotIcon: { fontSize: 24, marginBottom: 4 },
+  slotLabel: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
+  slotLabelSelected: { color: COLORS.primary },
+  slotSub: { fontSize: 11, color: COLORS.text.muted, marginTop: 2 },
+
+  couponRow: { flexDirection: 'row', gap: 10 },
+  couponInput: {
+    flex: 1, backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: 14,
+    borderWidth: 1, borderColor: COLORS.border, color: COLORS.text.primary,
+  },
+  couponBtn: {
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.md,
+    paddingHorizontal: 20, justifyContent: 'center',
+  },
+  couponBtnText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
+  couponMsg: { fontSize: 13, marginTop: 6 },
+  couponSuccess: { color: COLORS.primary },
+  couponError: { color: COLORS.status.error },
+
+  instructionsInput: {
+    backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    padding: 14, fontSize: 14, color: COLORS.text.primary,
+    borderWidth: 1, borderColor: COLORS.border,
+    textAlignVertical: 'top', minHeight: 80,
+  },
+
+  paymentCard: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
+    borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: 8,
+    borderWidth: 1.5, borderColor: COLORS.border,
+  },
+  paymentSelected: { borderColor: COLORS.primary, backgroundColor: '#F1F8E9' },
+  paymentLabel: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
+  paymentDesc: { fontSize: 12, color: COLORS.text.muted },
+
+  billCard: {
+    backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    padding: SPACING.base, ...SHADOW.sm,
+    borderWidth: 1, borderColor: COLORS.border,
+  },
+  billRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  billLabel: { fontSize: 14, color: COLORS.text.secondary },
+  billValue: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
+  billDivider: { height: 1, backgroundColor: COLORS.border, marginVertical: 8 },
+  billTotal: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary },
+  billTotalValue: { fontSize: 16, fontWeight: '800', color: COLORS.primary },
+
+  footer: {
+    position: 'absolute', bottom: 0, left: 0, right: 0,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#FFF', padding: SPACING.base,
+    borderTopWidth: 1, borderTopColor: COLORS.border, ...SHADOW.md,
+  },
+  footerInfo: { marginRight: SPACING.base },
+  footerTotal: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary },
+  footerItems: { fontSize: 12, color: COLORS.text.muted },
+  placeOrderBtn: { flex: 1, borderRadius: RADIUS.full, overflow: 'hidden' },
+  placeOrderGrad: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 8, paddingVertical: 14,
+  },
+  placeOrderText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+});

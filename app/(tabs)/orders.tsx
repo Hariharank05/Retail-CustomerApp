@@ -1,0 +1,137 @@
+// app/(tabs)/orders.tsx - Order History Screen
+import React from 'react';
+import {
+  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  SafeAreaView, StatusBar,
+} from 'react-native';
+import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRouter } from 'expo-router';
+import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
+import ordersData from '@/data/orders.json';
+
+const STATUS_COLORS: Record<string, string> = {
+  placed: '#FF6F00',
+  confirmed: '#1565C0',
+  preparing: '#7B1FA2',
+  out_for_delivery: '#00796B',
+  delivered: '#2E7D32',
+  cancelled: '#D32F2F',
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  placed: 'PLACED',
+  confirmed: 'CONFIRMED',
+  preparing: 'PREPARING',
+  out_for_delivery: 'ON THE WAY',
+  delivered: 'DELIVERED',
+  cancelled: 'CANCELLED',
+};
+
+function formatDate(dateStr: string) {
+  const d = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export default function OrdersScreen() {
+  const router = useRouter();
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>My Orders</Text>
+        <Text style={styles.headerSub}>{ordersData.length} orders</Text>
+      </View>
+
+      {ordersData.length === 0 ? (
+        <View style={styles.empty}>
+          <Text style={{ fontSize: 72 }}>{'\ud83d\udce6'}</Text>
+          <Text style={styles.emptyTitle}>No orders yet</Text>
+          <Text style={styles.emptySub}>Start shopping to see your orders here</Text>
+        </View>
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: SPACING.base }}>
+          {ordersData.map(order => {
+            const statusColor = STATUS_COLORS[order.status] || COLORS.text.muted;
+            const statusLabel = STATUS_LABELS[order.status] || order.status.toUpperCase();
+            return (
+              <TouchableOpacity
+                key={order.id}
+                style={styles.orderCard}
+                activeOpacity={0.8}
+                onPress={() => router.push({ pathname: '/order-detail', params: { id: order.id } })}
+              >
+                <View style={styles.orderTop}>
+                  <View>
+                    <Text style={styles.orderId}>#{order.id}</Text>
+                    <Text style={styles.orderStore}>{order.store}</Text>
+                  </View>
+                  <View style={[styles.statusPill, { backgroundColor: statusColor + '18' }]}>
+                    <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
+                  </View>
+                </View>
+                <View style={styles.orderMid}>
+                  <View style={styles.orderItems}>
+                    {order.items.slice(0, 3).map(item => (
+                      <Text key={item.id} style={styles.itemEmoji}>{item.emoji}</Text>
+                    ))}
+                    {order.items.length > 3 && (
+                      <View style={styles.moreItems}>
+                        <Text style={styles.moreText}>+{order.items.length - 3}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.orderTotal}>{'\u20B9'}{order.total}</Text>
+                </View>
+                <View style={styles.orderBottom}>
+                  <Text style={styles.orderDate}>{formatDate(order.createdAt)}</Text>
+                  <Text style={styles.orderItemCount}>{order.items.length} items</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+          <View style={{ height: 40 }} />
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.background },
+  header: {
+    backgroundColor: '#FFF', paddingHorizontal: SPACING.base,
+    paddingVertical: SPACING.base, borderBottomWidth: 1, borderBottomColor: COLORS.border,
+  },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary },
+  headerSub: { fontSize: 13, color: COLORS.text.muted },
+  empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
+  emptyTitle: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary, marginTop: 16, marginBottom: 8 },
+  emptySub: { fontSize: 14, color: COLORS.text.muted, textAlign: 'center' },
+  orderCard: {
+    backgroundColor: '#FFF', borderRadius: RADIUS.lg, padding: SPACING.base,
+    marginBottom: 12, ...SHADOW.sm, borderWidth: 1, borderColor: COLORS.border,
+  },
+  orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
+  orderId: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },
+  orderStore: { fontSize: 13, color: COLORS.text.secondary },
+  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
+  statusText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+  orderMid: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  orderItems: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  itemEmoji: { fontSize: 24 },
+  moreItems: {
+    width: 28, height: 28, borderRadius: 14, backgroundColor: COLORS.background,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  moreText: { fontSize: 10, fontWeight: '700', color: COLORS.text.muted },
+  orderTotal: { fontSize: 18, fontWeight: '800', color: COLORS.primary },
+  orderBottom: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: COLORS.divider, paddingTop: 8 },
+  orderDate: { fontSize: 12, color: COLORS.text.muted },
+  orderItemCount: { fontSize: 12, color: COLORS.text.muted },
+});

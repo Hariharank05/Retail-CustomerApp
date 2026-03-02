@@ -1,0 +1,6 @@
+[
+  { "id": "1", "label": "ASAP", "sub": "20-30 mins", "icon": "\u26a1" },
+  { "id": "2", "label": "Morning", "sub": "8AM - 11AM", "icon": "\ud83c\udf05" },
+  { "id": "3", "label": "Afternoon", "sub": "12PM - 3PM", "icon": "\u2600\ufe0f" },
+  { "id": "4", "label": "Evening", "sub": "5PM - 8PM", "icon": "\ud83c\udf07" }
+]

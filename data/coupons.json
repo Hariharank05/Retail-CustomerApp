@@ -1,0 +1,7 @@
+[
+  { "code": "FIRST10", "discount": 10, "type": "flat", "minOrder": 100, "description": "Flat \u20b910 off on your first order" },
+  { "code": "SAVE50", "discount": 50, "type": "flat", "minOrder": 500, "description": "Flat \u20b950 off on orders above \u20b9500" },
+  { "code": "FRESH20", "discount": 20, "type": "flat", "minOrder": 200, "description": "Flat \u20b920 off on orders above \u20b9200" },
+  { "code": "WELCOME", "discount": 15, "type": "percent", "minOrder": 300, "description": "15% off on your first order (max \u20b9100)" },
+  { "code": "FREEDEL", "discount": 30, "type": "flat", "minOrder": 250, "description": "Free delivery on orders above \u20b9250" }
+]

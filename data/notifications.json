@@ -1,0 +1,10 @@
+[
+  { "id": "1", "title": "Order Delivered!", "message": "Your order #ORD1001 has been delivered successfully. Rate your experience!", "type": "order", "read": false, "createdAt": "2026-03-02T10:30:00Z", "icon": "\ud83d\udce6" },
+  { "id": "2", "title": "Flash Sale - 20% OFF", "message": "Get 20% off on all fresh vegetables today. Use code FRESH20 at checkout.", "type": "promo", "read": false, "createdAt": "2026-03-02T08:00:00Z", "icon": "\ud83c\udf89" },
+  { "id": "3", "title": "Order Confirmed", "message": "Your order #ORD1002 has been confirmed. Preparing your items now.", "type": "order", "read": true, "createdAt": "2026-03-01T16:45:00Z", "icon": "\u2705" },
+  { "id": "4", "title": "New Store Added!", "message": "Farm 2 Home is now available in your area. Check out their fresh produce!", "type": "system", "read": true, "createdAt": "2026-03-01T12:00:00Z", "icon": "\ud83c\udfea" },
+  { "id": "5", "title": "Delivery on the way!", "message": "Your delivery partner Karthik is on the way with your order #ORD1003.", "type": "delivery", "read": true, "createdAt": "2026-02-28T14:20:00Z", "icon": "\ud83d\ude34" },
+  { "id": "6", "title": "Weekend Special", "message": "Free delivery on all orders above \u20b9300 this weekend. Don't miss out!", "type": "promo", "read": true, "createdAt": "2026-02-28T09:00:00Z", "icon": "\ud83d\ude9a" },
+  { "id": "7", "title": "Subscription Reminder", "message": "Your daily milk subscription will be delivered tomorrow at 7AM.", "type": "system", "read": true, "createdAt": "2026-02-27T18:00:00Z", "icon": "\ud83d\udd14" },
+  { "id": "8", "title": "Cashback Credited", "message": "\u20b925 cashback has been credited to your wallet for order #ORD0998.", "type": "system", "read": true, "createdAt": "2026-02-27T11:30:00Z", "icon": "\ud83d\udcb0" }
+]
