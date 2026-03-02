@@ -1,4 +1,4 @@
-// app/order-tracking.tsx - Live Order Tracking Screen
+// app/order-tracking.tsx - Live Order Tracking Screen (Blinkit-style)
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.border, justifyContent: 'center', alignItems: 'center',
   },
   stepDotDone: { backgroundColor: COLORS.primary },
-  stepDotCurrent: { backgroundColor: COLORS.primary, ...SHADOW.md },
+  stepDotCurrent: { backgroundColor: COLORS.primary },
   stepLine: { width: 2, flex: 1, backgroundColor: COLORS.border, marginVertical: 4 },
   stepLineDone: { backgroundColor: COLORS.primary },
   stepContent: {
@@ -216,12 +216,12 @@ const styles = StyleSheet.create({
   partnerTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginBottom: 10 },
   partnerCard: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
-    borderRadius: RADIUS.lg, padding: SPACING.md, ...SHADOW.sm,
+    borderRadius: RADIUS.lg, padding: SPACING.md,
     borderWidth: 1, borderColor: COLORS.border,
   },
   partnerAvatar: {
     width: 48, height: 48, borderRadius: 24,
-    backgroundColor: '#E8F5E9', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#EAF7EB', justifyContent: 'center', alignItems: 'center',
   },
   partnerName: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary },
   partnerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
@@ -236,14 +236,14 @@ const styles = StyleSheet.create({
   summarySection: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     backgroundColor: '#FFF', padding: SPACING.base,
-    borderTopWidth: 1, borderTopColor: COLORS.border, ...SHADOW.md,
+    borderTopWidth: 1, borderTopColor: COLORS.border,
   },
   summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
   summaryLabel: { fontSize: 13, color: COLORS.text.muted },
   summaryTotal: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
   detailsBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 4, paddingVertical: 10, backgroundColor: '#E8F5E9',
+    gap: 4, paddingVertical: 10, backgroundColor: '#EAF7EB',
     borderRadius: RADIUS.full,
   },
   detailsBtnText: { fontSize: 14, fontWeight: '700', color: COLORS.primary },

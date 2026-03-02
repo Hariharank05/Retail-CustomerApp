@@ -1,4 +1,4 @@
-// app/search.tsx - Search Screen
+// app/search.tsx - Search Screen (Blinkit-style)
 import React, { useState, useRef } from 'react';
 import {
   View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity,
@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
+import { COLORS, SPACING, RADIUS } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import productsData from '@/data/products.json';
 import categoriesData from '@/data/categories.json';
@@ -34,7 +34,7 @@ export default function SearchScreen() {
       >
         <Image source={{ uri: item.image }} style={styles.productImage} />
         <View style={styles.productInfo}>
-          <Text style={styles.productName}>{item.emoji} {item.name}</Text>
+          <Text style={styles.productName}>{item.name}</Text>
           <Text style={styles.productUnit}>{item.unit}</Text>
           <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
         </View>
@@ -45,11 +45,11 @@ export default function SearchScreen() {
         ) : (
           <View style={styles.qtyControl}>
             <TouchableOpacity onPress={() => updateQuantity(item.id, qty - 1)}>
-              <Icon name="minus" size={14} color={COLORS.primary} />
+              <Icon name="minus" size={14} color="#FFF" />
             </TouchableOpacity>
             <Text style={styles.qtyText}>{qty}</Text>
             <TouchableOpacity onPress={() => addToCart(item)}>
-              <Icon name="plus" size={14} color={COLORS.primary} />
+              <Icon name="plus" size={14} color="#FFF" />
             </TouchableOpacity>
           </View>
         )}
@@ -89,7 +89,7 @@ export default function SearchScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           {/* Voice Search Hint */}
           <View style={styles.voiceHint}>
-            <Icon name="microphone" size={24} color={COLORS.primary} />
+            <Icon name="microphone" size={24} color={COLORS.headerText} />
             <Text style={styles.voiceText}>Try voice search: "Vengayam 2 kilo"</Text>
           </View>
 
@@ -110,11 +110,13 @@ export default function SearchScreen() {
             {categoriesData.slice(0, 8).map(cat => (
               <TouchableOpacity
                 key={cat.id}
-                style={[styles.catCard, { backgroundColor: cat.color }]}
+                style={styles.catCard}
                 onPress={() => router.push({ pathname: '/category', params: { id: cat.id, name: cat.name } })}
               >
-                <Image source={{ uri: cat.image }} style={styles.catImage} />
-                <Text style={styles.catName}>{cat.name}</Text>
+                <View style={[styles.catImageWrap, { backgroundColor: cat.color }]}>
+                  <Image source={{ uri: cat.image }} style={styles.catImage} />
+                </View>
+                <Text style={styles.catName} numberOfLines={2}>{cat.name}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -154,25 +156,29 @@ const styles = StyleSheet.create({
   content: { padding: SPACING.base },
   voiceHint: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#E8F5E9', borderRadius: RADIUS.lg,
+    backgroundColor: '#FFF9E6', borderRadius: RADIUS.lg,
     padding: SPACING.base, marginBottom: SPACING.xl,
+    borderWidth: 1, borderColor: '#FFE0A0',
   },
-  voiceText: { fontSize: 14, color: COLORS.primary, fontWeight: '600' },
+  voiceText: { fontSize: 14, color: COLORS.headerText, fontWeight: '600' },
   sectionTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginBottom: 12 },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: SPACING.xl },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: '#FFF', borderRadius: RADIUS.full,
-    paddingHorizontal: 12, paddingVertical: 8, ...SHADOW.sm,
+    paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1, borderColor: COLORS.border,
   },
   chipText: { fontSize: 13, color: COLORS.text.secondary },
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   catCard: {
-    width: '23%', paddingVertical: 12, borderRadius: RADIUS.lg,
-    alignItems: 'center', justifyContent: 'center',
+    width: '23%', alignItems: 'center', paddingVertical: 8,
   },
-  catImage: { width: 28, height: 28, borderRadius: 14, marginBottom: 4 },
+  catImageWrap: {
+    width: 52, height: 52, borderRadius: RADIUS.lg,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 6,
+  },
+  catImage: { width: 32, height: 32, borderRadius: 16 },
   catName: { fontSize: 10, fontWeight: '600', color: COLORS.text.secondary, textAlign: 'center' },
   noResults: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
   noResultsTitle: { fontSize: 18, fontWeight: '700', color: COLORS.text.primary, marginTop: 12 },
@@ -180,22 +186,22 @@ const styles = StyleSheet.create({
   productRow: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: 8,
-    ...SHADOW.sm, borderWidth: 1, borderColor: COLORS.border,
+    borderWidth: 1, borderColor: COLORS.border,
   },
   productImage: { width: 56, height: 56, borderRadius: RADIUS.md },
   productInfo: { flex: 1, marginLeft: 12 },
   productName: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   productUnit: { fontSize: 11, color: COLORS.text.muted },
-  productPrice: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+  productPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   addBtn: {
-    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.md,
+    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.sm,
     paddingHorizontal: 14, paddingVertical: 6,
   },
-  addBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.primary },
+  addBtnText: { fontSize: 12, fontWeight: '800', color: COLORS.primary },
   qtyControl: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.md,
-    paddingHorizontal: 8, paddingVertical: 4,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.sm,
+    paddingHorizontal: 8, paddingVertical: 6,
   },
-  qtyText: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+  qtyText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
 });

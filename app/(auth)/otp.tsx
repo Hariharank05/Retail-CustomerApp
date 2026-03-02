@@ -3,7 +3,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity, SafeAreaView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { COLORS, RADIUS, SPACING } from '@/src/utils/theme';
@@ -87,12 +86,7 @@ export default function OTPScreen() {
           onPress={handleVerify}
           disabled={fullOtp.length < 6}
         >
-          <LinearGradient
-            colors={fullOtp.length < 6 ? ['#CCC', '#BBB'] : COLORS.gradient.primary}
-            style={styles.btnGrad}
-          >
-            <Text style={styles.btnText}>Verify & Login</Text>
-          </LinearGradient>
+          <Text style={styles.btnText}>Verify & Login</Text>
         </TouchableOpacity>
 
         <TouchableOpacity disabled={timer > 0} style={styles.resend}>
@@ -122,9 +116,8 @@ const styles = StyleSheet.create({
   otpBoxFilled: { borderColor: COLORS.primary, backgroundColor: COLORS.primary + '10' },
   hint: { fontSize: 12, color: COLORS.text.muted, marginBottom: 8 },
   error: { fontSize: 12, color: COLORS.status.error, marginBottom: 16 },
-  btn: { width: '100%', borderRadius: RADIUS.full, overflow: 'hidden', marginBottom: 16 },
-  btnOff: {},
-  btnGrad: { paddingVertical: 15, alignItems: 'center' },
+  btn: { width: '100%', borderRadius: RADIUS.full, backgroundColor: COLORS.primary, paddingVertical: 15, alignItems: 'center', marginBottom: 16 },
+  btnOff: { backgroundColor: '#CCC' },
   btnText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
   resend: { padding: 8 },
   resendText: { color: COLORS.primary, fontWeight: '600', fontSize: 14 },

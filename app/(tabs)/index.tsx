@@ -1,8 +1,8 @@
-// app/(tabs)/index.tsx - Customer Home Screen
+// app/(tabs)/index.tsx - Customer Home Screen (Blinkit-inspired)
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  FlatList, Image, SafeAreaView, StatusBar,
+  FlatList, Image, SafeAreaView, StatusBar, Dimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
@@ -14,6 +14,9 @@ import { useCart } from '@/context/CartContext';
 import categoriesData from '@/data/categories.json';
 import productsData from '@/data/products.json';
 import storesData from '@/data/stores.json';
+
+const SCREEN_WIDTH = Dimensions.get('window').width;
+const CAT_ITEM_SIZE = (SCREEN_WIDTH - SPACING.base * 2 - 12 * 3) / 4;
 
 function ProductCard({ product }: { product: any }) {
   const router = useRouter();
@@ -27,34 +30,37 @@ function ProductCard({ product }: { product: any }) {
       activeOpacity={0.8}
       onPress={() => router.push({ pathname: '/product-detail', params: { id: product.id } })}
     >
-      <View style={styles.productEmoji}>
+      <View style={styles.productImageWrap}>
         <Image source={{ uri: product.image }} style={styles.productThumb} resizeMode="cover" />
         {product.discount && (
           <View style={styles.discountBadge}>
             <Text style={styles.discountText}>{product.discount}</Text>
           </View>
         )}
-      </View>
-      <Text style={styles.productName} numberOfLines={1}>{product.name}</Text>
-      <Text style={styles.productUnit}>{product.unit}</Text>
-      <View style={styles.productBottom}>
-        <Text style={styles.productPrice}>{'\u20B9'}{product.price}</Text>
+        {/* ADD button overlay on image */}
         {qty === 0 ? (
           <TouchableOpacity style={styles.addBtn} onPress={() => addToCart(product)}>
-            <Icon name="plus" size={16} color="#FFF" />
+            <Text style={styles.addBtnText}>ADD</Text>
           </TouchableOpacity>
         ) : (
           <View style={styles.qtyControl}>
             <TouchableOpacity onPress={() => updateQuantity(product.id, qty - 1)} style={styles.qtyBtn}>
-              <Icon name="minus" size={12} color={COLORS.primary} />
+              <Icon name="minus" size={14} color="#FFF" />
             </TouchableOpacity>
             <Text style={styles.qtyText}>{qty}</Text>
             <TouchableOpacity onPress={() => addToCart(product)} style={styles.qtyBtn}>
-              <Icon name="plus" size={12} color={COLORS.primary} />
+              <Icon name="plus" size={14} color="#FFF" />
             </TouchableOpacity>
           </View>
         )}
       </View>
+      <View style={styles.deliveryRow}>
+        <Icon name="clock-outline" size={10} color={COLORS.text.muted} />
+        <Text style={styles.deliveryTime}>10 MINS</Text>
+      </View>
+      <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
+      <Text style={styles.productUnit}>{product.unit}</Text>
+      <Text style={styles.productPrice}>{'\u20B9'}{product.price}</Text>
     </TouchableOpacity>
   );
 }
@@ -65,26 +71,26 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.header} />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <LinearGradient colors={['#1B5E20', '#2E7D32']} style={styles.header}>
+        {/* Yellow Header */}
+        <View style={styles.header}>
           <View style={styles.headerTop}>
-            <View>
-              <Text style={styles.greeting}>Hello, {user?.name?.split(' ')[0] || 'Friend'} {'\ud83d\udc4b'}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.brandLabel}>FreshMart in</Text>
+              <Text style={styles.deliveryTitle}>10 minutes</Text>
               <TouchableOpacity style={styles.locationRow} onPress={() => router.push('/store-select')}>
-                <Icon name="map-marker" size={14} color="rgba(255,255,255,0.9)" />
-                <Text style={styles.locationText}>Coimbatore, Tamil Nadu</Text>
-                <Icon name="chevron-down" size={14} color="rgba(255,255,255,0.9)" />
+                <Text style={styles.locationText}>HOME - {user?.address || 'Coimbatore, TN'}</Text>
+                <Icon name="chevron-down" size={14} color={COLORS.headerText} />
               </TouchableOpacity>
             </View>
             <View style={styles.headerActions}>
-              <TouchableOpacity onPress={() => router.push('/notifications')} style={styles.notifBtn}>
-                <Icon name="bell-outline" size={22} color="#FFF" />
+              <TouchableOpacity onPress={() => router.push('/notifications')} style={styles.headerBtn}>
+                <Icon name="bell-outline" size={22} color={COLORS.headerText} />
                 <View style={styles.notifDot} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={logout} style={styles.logoutBtn}>
-                <Icon name="logout" size={20} color="rgba(255,255,255,0.9)" />
+              <TouchableOpacity onPress={logout} style={styles.headerBtn}>
+                <Icon name="account-circle-outline" size={24} color={COLORS.headerText} />
               </TouchableOpacity>
             </View>
           </View>
@@ -96,44 +102,45 @@ export default function HomeScreen() {
             activeOpacity={0.9}
           >
             <Icon name="magnify" size={20} color={COLORS.text.muted} />
-            <Text style={styles.searchPlaceholder}>Search or voice search... {'\ud83c\udf99\ufe0f'}</Text>
+            <Text style={styles.searchPlaceholder}>Search "milk, bread, eggs"</Text>
+            <Icon name="microphone" size={20} color={COLORS.text.muted} />
           </TouchableOpacity>
-        </LinearGradient>
+        </View>
 
         {/* Promo Banner */}
-        <LinearGradient colors={['#FF6F00', '#FFB300']} style={styles.promoBanner}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.promoTag}>ZERO COMMISSION</Text>
+        <View style={styles.promoBanner}>
+          <View style={styles.promoContent}>
+            <Text style={styles.promoTag}>FRESH DEALS</Text>
             <Text style={styles.promoTitle}>Save 15-25% vs other apps</Text>
             <Text style={styles.promoSub}>Your local store, direct to door</Text>
           </View>
-          <Text style={{ fontSize: 48 }}>{'\ud83d\udcb0'}</Text>
-        </LinearGradient>
+          <View style={styles.promoRight}>
+            <Text style={{ fontSize: 48 }}>{'\ud83d\udcb0'}</Text>
+          </View>
+        </View>
 
-        {/* Categories */}
+        {/* Categories Grid (4-column like Blinkit) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Browse Categories</Text>
+            <Text style={styles.sectionTitle}>Grocery & Kitchen</Text>
             <TouchableOpacity onPress={() => router.push({ pathname: '/see-all', params: { title: 'All Categories', type: 'categories' } })}>
-              <Text style={styles.seeAll}>See all</Text>
+              <Text style={styles.seeAll}>see all</Text>
             </TouchableOpacity>
           </View>
-          <FlatList
-            data={categoriesData}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={i => i.id}
-            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 10 }}
-            renderItem={({ item }) => (
+          <View style={styles.catGrid}>
+            {categoriesData.slice(0, 8).map(item => (
               <TouchableOpacity
-                style={[styles.catCard, { backgroundColor: item.color }]}
+                key={item.id}
+                style={styles.catCard}
                 onPress={() => router.push({ pathname: '/category', params: { id: item.id, name: item.name } })}
               >
-                <Image source={{ uri: item.image }} style={styles.catImage} />
-                <Text style={styles.catName}>{item.name}</Text>
+                <View style={[styles.catImageWrap, { backgroundColor: item.color }]}>
+                  <Image source={{ uri: item.image }} style={styles.catImage} />
+                </View>
+                <Text style={styles.catName} numberOfLines={2}>{item.name}</Text>
               </TouchableOpacity>
-            )}
-          />
+            ))}
+          </View>
         </View>
 
         {/* Nearby Stores */}
@@ -141,7 +148,7 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Nearby Stores</Text>
             <TouchableOpacity onPress={() => router.push({ pathname: '/see-all', params: { title: 'Nearby Stores', type: 'stores' } })}>
-              <Text style={styles.seeAll}>See all</Text>
+              <Text style={styles.seeAll}>see all</Text>
             </TouchableOpacity>
           </View>
           <FlatList
@@ -166,27 +173,42 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Featured Products */}
+        {/* Bestsellers */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Today's Fresh Picks</Text>
-            <TouchableOpacity onPress={() => router.push({ pathname: '/see-all', params: { title: "Today's Fresh Picks", type: 'featured' } })}>
-              <Text style={styles.seeAll}>See all</Text>
+            <Text style={styles.sectionTitle}>Bestsellers</Text>
+            <TouchableOpacity onPress={() => router.push({ pathname: '/see-all', params: { title: 'Bestsellers', type: 'products' } })}>
+              <Text style={styles.seeAll}>see all</Text>
             </TouchableOpacity>
           </View>
           <FlatList
-            data={productsData}
+            data={productsData.slice(0, 10)}
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={i => i.id}
-            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 12 }}
+            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 10 }}
+            renderItem={({ item }) => <ProductCard product={item} />}
+          />
+        </View>
+
+        {/* Fresh Picks */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Fresh Picks for You</Text>
+          </View>
+          <FlatList
+            data={productsData.slice(8)}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={i => i.id}
+            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 10 }}
             renderItem={({ item }) => <ProductCard product={item} />}
           />
         </View>
 
         {/* Subscription Feature */}
         <TouchableOpacity style={styles.subscriptionBanner} onPress={() => router.push('/subscription')} activeOpacity={0.9}>
-          <LinearGradient colors={['#00796B', '#00ACC1']} style={styles.subGrad}>
+          <LinearGradient colors={COLORS.gradient.primary} style={styles.subGrad}>
             <Text style={styles.subIcon}>{'\ud83d\udcc5'}</Text>
             <View style={{ flex: 1, marginLeft: 14 }}>
               <Text style={styles.subTitle}>Daily Subscriptions</Text>
@@ -204,49 +226,73 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  header: { paddingTop: SPACING.lg + (StatusBar.currentHeight || 0), paddingBottom: SPACING.xl, paddingHorizontal: SPACING.base },
-  headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
-  greeting: { fontSize: 20, fontWeight: '800', color: '#FFF', marginBottom: 4 },
-  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  locationText: { fontSize: 13, color: 'rgba(255,255,255,0.9)', fontWeight: '500' },
-  headerActions: { flexDirection: 'row', alignItems: 'center' },
-  notifBtn: { padding: 8, position: 'relative' },
-  logoutBtn: { padding: 8 },
+  header: {
+    backgroundColor: COLORS.header,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.base,
+    paddingHorizontal: SPACING.base,
+  },
+  headerTop: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'flex-start', marginBottom: 12,
+  },
+  brandLabel: { fontSize: 13, fontWeight: '600', color: COLORS.headerText },
+  deliveryTitle: { fontSize: 24, fontWeight: '800', color: COLORS.headerText },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  locationText: { fontSize: 12, color: COLORS.headerText, fontWeight: '500' },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headerBtn: { padding: 8, position: 'relative' },
   notifDot: {
     position: 'absolute', top: 8, right: 8,
-    width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.accent,
-    borderWidth: 1.5, borderColor: COLORS.primary,
+    width: 8, height: 8, borderRadius: 4,
+    backgroundColor: '#E52020',
   },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#FFF', borderRadius: RADIUS.full,
-    paddingHorizontal: 16, paddingVertical: 12,
+    backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    paddingHorizontal: 14, paddingVertical: 11,
+    borderWidth: 1, borderColor: COLORS.border,
   },
   searchPlaceholder: { color: COLORS.text.muted, fontSize: 14, flex: 1 },
+
   promoBanner: {
     marginHorizontal: SPACING.base, marginTop: SPACING.base,
     borderRadius: RADIUS.lg, padding: SPACING.base,
     flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#FFF5E0', borderWidth: 1, borderColor: '#FFE0A0',
   },
-  promoTag: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.8)', letterSpacing: 1, marginBottom: 4 },
-  promoTitle: { fontSize: 18, fontWeight: '800', color: '#FFF', marginBottom: 2 },
-  promoSub: { fontSize: 12, color: 'rgba(255,255,255,0.85)' },
+  promoContent: { flex: 1 },
+  promoTag: { fontSize: 10, fontWeight: '800', color: COLORS.primary, letterSpacing: 1, marginBottom: 4 },
+  promoTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginBottom: 2 },
+  promoSub: { fontSize: 12, color: COLORS.text.secondary },
+  promoRight: { marginLeft: 10 },
+
   section: { marginTop: SPACING.xl },
   sectionHeader: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', paddingHorizontal: SPACING.base, marginBottom: 12,
   },
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
+  sectionTitle: { fontSize: 17, fontWeight: '800', color: COLORS.text.primary },
   seeAll: { fontSize: 13, color: COLORS.primary, fontWeight: '600' },
-  catCard: {
-    width: 88, paddingVertical: 14, borderRadius: RADIUS.lg,
-    alignItems: 'center', justifyContent: 'center',
+
+  catGrid: {
+    flexDirection: 'row', flexWrap: 'wrap',
+    paddingHorizontal: SPACING.base, gap: 12,
   },
-  catImage: { width: 28, height: 28, borderRadius: 14, marginBottom: 6 },
-  catName: { fontSize: 11, fontWeight: '700', color: COLORS.text.secondary, textAlign: 'center' },
+  catCard: {
+    width: CAT_ITEM_SIZE, alignItems: 'center',
+  },
+  catImageWrap: {
+    width: CAT_ITEM_SIZE - 8, height: CAT_ITEM_SIZE - 8,
+    borderRadius: RADIUS.lg, alignItems: 'center', justifyContent: 'center',
+    marginBottom: 6,
+  },
+  catImage: { width: 40, height: 40, borderRadius: 20 },
+  catName: { fontSize: 10, fontWeight: '600', color: COLORS.text.secondary, textAlign: 'center' },
+
   storeCard: {
     width: 160, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.md, ...SHADOW.sm,
+    padding: SPACING.md,
     borderWidth: 1, borderColor: COLORS.border,
   },
   storeThumb: { width: '100%', height: 88, borderRadius: RADIUS.md, marginBottom: 8 },
@@ -256,34 +302,43 @@ const styles = StyleSheet.create({
   storeRating: { fontSize: 12, fontWeight: '600', color: COLORS.text.secondary },
   dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: COLORS.text.muted },
   storeTime: { fontSize: 11, color: COLORS.text.muted },
+
   productCard: {
-    width: 140, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.md, ...SHADOW.sm,
+    width: 150, backgroundColor: '#FFF', borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
+    overflow: 'hidden',
   },
-  productEmoji: { position: 'relative', marginBottom: 8 },
-  productThumb: { width: '100%', height: 78, borderRadius: RADIUS.md },
+  productImageWrap: { position: 'relative' },
+  productThumb: { width: '100%', height: 120, backgroundColor: '#F7F7F7' },
   discountBadge: {
-    position: 'absolute', top: 0, right: 0,
-    backgroundColor: COLORS.accent, borderRadius: RADIUS.sm,
+    position: 'absolute', top: 6, left: 6,
+    backgroundColor: '#536DFE', borderRadius: 4,
     paddingHorizontal: 5, paddingVertical: 2,
   },
-  discountText: { fontSize: 8, color: '#FFF', fontWeight: '700' },
-  productName: { fontSize: 13, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },
-  productUnit: { fontSize: 11, color: COLORS.text.muted, marginBottom: 8 },
-  productBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  productPrice: { fontSize: 15, fontWeight: '800', color: COLORS.primary },
+  discountText: { fontSize: 9, color: '#FFF', fontWeight: '700' },
   addBtn: {
-    width: 28, height: 28, borderRadius: RADIUS.full,
-    backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center',
+    position: 'absolute', bottom: -14, right: 8,
+    borderWidth: 1.5, borderColor: COLORS.primary,
+    borderRadius: RADIUS.sm, backgroundColor: '#FFF',
+    paddingHorizontal: 14, paddingVertical: 4,
+    ...SHADOW.sm,
   },
+  addBtnText: { fontSize: 12, fontWeight: '800', color: COLORS.primary },
   qtyControl: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.full,
-    paddingHorizontal: 6, paddingVertical: 3,
+    position: 'absolute', bottom: -14, right: 8,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.sm,
+    paddingHorizontal: 4, paddingVertical: 2,
+    ...SHADOW.sm,
   },
-  qtyBtn: { padding: 2 },
-  qtyText: { fontSize: 13, fontWeight: '700', color: COLORS.primary, minWidth: 16, textAlign: 'center' },
+  qtyBtn: { padding: 4 },
+  qtyText: { fontSize: 13, fontWeight: '700', color: '#FFF', minWidth: 18, textAlign: 'center' },
+  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 10, marginTop: 18 },
+  deliveryTime: { fontSize: 9, fontWeight: '700', color: COLORS.text.muted },
+  productName: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary, paddingHorizontal: 10, marginTop: 2, lineHeight: 16 },
+  productUnit: { fontSize: 11, color: COLORS.text.muted, paddingHorizontal: 10, marginTop: 1 },
+  productPrice: { fontSize: 14, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 10, paddingBottom: 10, marginTop: 2 },
+
   subscriptionBanner: { marginHorizontal: SPACING.base, marginTop: SPACING.xl, borderRadius: RADIUS.lg, overflow: 'hidden' },
   subGrad: { flexDirection: 'row', alignItems: 'center', padding: SPACING.base },
   subIcon: { fontSize: 32 },

@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
   infoBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#E8F5E9', paddingHorizontal: SPACING.base,
+    backgroundColor: '#EAF7EB', paddingHorizontal: SPACING.base,
     paddingVertical: SPACING.sm,
   },
   infoText: { fontSize: 13, color: COLORS.primary, fontWeight: '500' },

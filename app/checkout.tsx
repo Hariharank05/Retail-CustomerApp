@@ -1,13 +1,12 @@
-// app/checkout.tsx - Checkout Screen
+// app/checkout.tsx - Checkout Screen (Blinkit-style)
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, SafeAreaView, StatusBar, Alert,
+  TextInput, Image, SafeAreaView, StatusBar, Alert,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
+import { COLORS, SPACING, RADIUS } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
@@ -110,7 +109,7 @@ export default function CheckoutScreen() {
           </View>
           {cartItems.map(item => (
             <View key={item.id} style={styles.itemRow}>
-              <Text style={styles.itemEmoji}>{item.emoji}</Text>
+              <Image source={{ uri: item.image }} style={styles.itemImage} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName}>{item.name}</Text>
                 <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
@@ -257,10 +256,8 @@ export default function CheckoutScreen() {
           <Text style={styles.footerItems}>{getItemCount()} items</Text>
         </View>
         <TouchableOpacity style={styles.placeOrderBtn} onPress={handlePlaceOrder}>
-          <LinearGradient colors={COLORS.gradient.primary} style={styles.placeOrderGrad}>
-            <Text style={styles.placeOrderText}>Place Order</Text>
-            <Icon name="arrow-right" size={18} color="#FFF" />
-          </LinearGradient>
+          <Text style={styles.placeOrderText}>Place Order</Text>
+          <Icon name="arrow-right" size={18} color="#FFF" />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -287,7 +284,7 @@ const styles = StyleSheet.create({
 
   addressCard: {
     backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.base, ...SHADOW.sm,
+    padding: SPACING.base,
     borderWidth: 1, borderColor: COLORS.border,
   },
   addressRow: { flexDirection: 'row', alignItems: 'flex-start' },
@@ -301,18 +298,18 @@ const styles = StyleSheet.create({
     padding: SPACING.sm, marginBottom: 6,
     borderWidth: 1, borderColor: COLORS.border,
   },
-  itemEmoji: { fontSize: 24, marginRight: 10 },
+  itemImage: { width: 40, height: 40, borderRadius: RADIUS.sm, marginRight: 10, backgroundColor: '#F7F7F7' },
   itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
   itemUnit: { fontSize: 12, color: COLORS.text.muted },
-  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
 
   slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   slotCard: {
     width: '47%', backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.md, alignItems: 'center', ...SHADOW.sm,
+    padding: SPACING.md, alignItems: 'center',
     borderWidth: 1.5, borderColor: COLORS.border,
   },
-  slotSelected: { borderColor: COLORS.primary, backgroundColor: '#E8F5E9' },
+  slotSelected: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
   slotIcon: { fontSize: 24, marginBottom: 4 },
   slotLabel: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   slotLabelSelected: { color: COLORS.primary },
@@ -345,13 +342,13 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: 8,
     borderWidth: 1.5, borderColor: COLORS.border,
   },
-  paymentSelected: { borderColor: COLORS.primary, backgroundColor: '#F1F8E9' },
+  paymentSelected: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
   paymentLabel: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   paymentDesc: { fontSize: 12, color: COLORS.text.muted },
 
   billCard: {
     backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.base, ...SHADOW.sm,
+    padding: SPACING.base,
     borderWidth: 1, borderColor: COLORS.border,
   },
   billRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
@@ -365,15 +362,15 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#FFF', padding: SPACING.base,
-    borderTopWidth: 1, borderTopColor: COLORS.border, ...SHADOW.md,
+    borderTopWidth: 1, borderTopColor: COLORS.border,
   },
   footerInfo: { marginRight: SPACING.base },
   footerTotal: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary },
   footerItems: { fontSize: 12, color: COLORS.text.muted },
-  placeOrderBtn: { flex: 1, borderRadius: RADIUS.full, overflow: 'hidden' },
-  placeOrderGrad: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, paddingVertical: 14,
+  placeOrderBtn: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingVertical: 14,
   },
   placeOrderText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
 });

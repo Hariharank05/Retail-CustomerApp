@@ -1,10 +1,9 @@
-// app/(tabs)/cart.tsx - Cart Screen
+// app/(tabs)/cart.tsx - Cart Screen (Blinkit-style)
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, SafeAreaView, StatusBar,
+  TextInput, Image, SafeAreaView, StatusBar,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
@@ -38,9 +37,7 @@ export default function CartScreen() {
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
           <Text style={styles.emptySub}>Add items from the store to get started</Text>
           <TouchableOpacity style={styles.shopBtn} onPress={() => router.replace('/(tabs)')}>
-            <LinearGradient colors={COLORS.gradient.primary} style={styles.shopBtnGrad}>
-              <Text style={styles.shopBtnText}>Start Shopping</Text>
-            </LinearGradient>
+            <Text style={styles.shopBtnText}>Start Shopping</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -61,7 +58,7 @@ export default function CartScreen() {
           {cartItems.map((item, index) => (
             <View key={item.id}>
               <View style={styles.cartItem}>
-                <Text style={styles.itemEmoji}>{item.emoji}</Text>
+                <Image source={{ uri: item.image }} style={styles.itemImage} />
                 <View style={styles.itemInfo}>
                   <Text style={styles.itemName}>{item.name}</Text>
                   <Text style={styles.itemUnit}>{item.unit}</Text>
@@ -69,15 +66,15 @@ export default function CartScreen() {
                 </View>
                 <View style={styles.qtyControl}>
                   <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity - 1)} style={styles.qtyBtn}>
-                    <Icon name="minus" size={14} color={COLORS.primary} />
+                    <Icon name="minus" size={14} color="#FFF" />
                   </TouchableOpacity>
                   <Text style={styles.qtyText}>{item.quantity}</Text>
                   <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity + 1)} style={styles.qtyBtn}>
-                    <Icon name="plus" size={14} color={COLORS.primary} />
+                    <Icon name="plus" size={14} color="#FFF" />
                   </TouchableOpacity>
                 </View>
                 <TouchableOpacity onPress={() => removeFromCart(item.id)} style={styles.deleteBtn}>
-                  <Icon name="trash-can-outline" size={18} color="#F44336" />
+                  <Icon name="trash-can-outline" size={18} color={COLORS.status.error} />
                 </TouchableOpacity>
               </View>
               {index < cartItems.length - 1 && <View style={styles.divider} />}
@@ -85,17 +82,19 @@ export default function CartScreen() {
           ))}
         </View>
 
-        {/* AI Suggestion */}
-        <View style={styles.aiBox}>
-          <Text style={styles.aiTitle}>{'\ud83e\udd16'} AI Suggestions</Text>
-          <Text style={styles.aiSub}>Based on your cart, you might also want:</Text>
+        {/* You might also like */}
+        <View style={styles.suggestBox}>
+          <Text style={styles.suggestTitle}>You might also like</Text>
+          <Text style={styles.suggestSub}>Based on your cart items</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {[{ name: 'Butter', emoji: '\ud83e\uddc8', price: 50 }, { name: 'Jam', emoji: '\ud83c\udf53', price: 80 }, { name: 'Eggs', emoji: '\ud83e\udd5a', price: 90 }].map(p => (
               <TouchableOpacity key={p.name} style={styles.suggestCard}>
                 <Text style={{ fontSize: 28 }}>{p.emoji}</Text>
                 <Text style={styles.suggestName}>{p.name}</Text>
                 <Text style={styles.suggestPrice}>{'\u20B9'}{p.price}</Text>
-                <View style={styles.addSmallBtn}><Icon name="plus" size={12} color="#FFF" /></View>
+                <TouchableOpacity style={styles.suggestAddBtn}>
+                  <Text style={styles.suggestAddText}>ADD</Text>
+                </TouchableOpacity>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -103,7 +102,7 @@ export default function CartScreen() {
 
         {/* Delivery Slot */}
         <View style={styles.card}>
-          <Text style={styles.sectionLabel}>{'\ud83d\ude9a'} Delivery Slot</Text>
+          <Text style={styles.sectionLabel}>Delivery Slot</Text>
           <View style={styles.slotsRow}>
             {deliverySlotsData.map(slot => (
               <TouchableOpacity
@@ -121,7 +120,7 @@ export default function CartScreen() {
 
         {/* Coupon */}
         <View style={styles.card}>
-          <Text style={styles.sectionLabel}>{'\ud83c\udff7\ufe0f'} Apply Coupon</Text>
+          <Text style={styles.sectionLabel}>Apply Coupon</Text>
           <View style={styles.couponRow}>
             <TextInput
               style={styles.couponInput}
@@ -141,7 +140,7 @@ export default function CartScreen() {
 
         {/* Bill Summary */}
         <View style={styles.card}>
-          <Text style={styles.sectionLabel}>{'\ud83d\udcb0'} Bill Summary</Text>
+          <Text style={styles.sectionLabel}>Bill Summary</Text>
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>Subtotal</Text>
             <Text style={styles.billValue}>{'\u20B9'}{getSubtotal()}</Text>
@@ -179,10 +178,8 @@ export default function CartScreen() {
           <Text style={styles.footerItems}>{cartItems.length} items</Text>
         </View>
         <TouchableOpacity style={styles.checkoutBtn} onPress={() => router.push('/checkout')}>
-          <LinearGradient colors={COLORS.gradient.primary} style={styles.checkoutGrad}>
-            <Text style={styles.checkoutText}>Proceed to Checkout</Text>
-            <Icon name="arrow-right" size={18} color="#FFF" />
-          </LinearGradient>
+          <Text style={styles.checkoutText}>Proceed to Checkout</Text>
+          <Icon name="arrow-right" size={18} color="#FFF" />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -197,36 +194,41 @@ const styles = StyleSheet.create({
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
   emptyTitle: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary, marginTop: 16, marginBottom: 8 },
   emptySub: { fontSize: 14, color: COLORS.text.muted, textAlign: 'center', marginBottom: 24 },
-  shopBtn: { borderRadius: RADIUS.full, overflow: 'hidden' },
-  shopBtnGrad: { paddingVertical: 14, paddingHorizontal: 32 },
+  shopBtn: {
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingVertical: 14, paddingHorizontal: 32,
+  },
   shopBtnText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
-  card: { backgroundColor: '#FFF', marginHorizontal: SPACING.base, marginTop: SPACING.md, borderRadius: RADIUS.lg, padding: SPACING.base, ...SHADOW.sm },
+  card: { backgroundColor: '#FFF', marginHorizontal: SPACING.base, marginTop: SPACING.md, borderRadius: RADIUS.lg, padding: SPACING.base, borderWidth: 1, borderColor: COLORS.border },
   cartItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
-  itemEmoji: { fontSize: 32, marginRight: 12 },
+  itemImage: { width: 48, height: 48, borderRadius: RADIUS.md, marginRight: 12, backgroundColor: '#F7F7F7' },
   itemInfo: { flex: 1 },
   itemName: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   itemUnit: { fontSize: 11, color: COLORS.text.muted, marginBottom: 2 },
-  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   qtyControl: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.full,
-    paddingHorizontal: 8, paddingVertical: 4, marginRight: 8,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.sm,
+    paddingHorizontal: 2, paddingVertical: 2, marginRight: 8,
   },
-  qtyBtn: { padding: 2 },
-  qtyText: { fontSize: 14, fontWeight: '700', color: COLORS.primary, minWidth: 16, textAlign: 'center' },
+  qtyBtn: { padding: 4 },
+  qtyText: { fontSize: 13, fontWeight: '700', color: '#FFF', minWidth: 20, textAlign: 'center' },
   deleteBtn: { padding: 4 },
   divider: { height: 1, backgroundColor: COLORS.divider, marginVertical: 4 },
-  aiBox: { backgroundColor: '#E8F5E9', marginHorizontal: SPACING.base, marginTop: SPACING.md, borderRadius: RADIUS.lg, padding: SPACING.base },
-  aiTitle: { fontSize: 15, fontWeight: '800', color: COLORS.primary, marginBottom: 4 },
-  aiSub: { fontSize: 12, color: COLORS.text.secondary, marginBottom: 12 },
-  suggestCard: { backgroundColor: '#FFF', borderRadius: RADIUS.md, padding: 10, marginRight: 10, alignItems: 'center', width: 80, ...SHADOW.sm },
+
+  suggestBox: { marginHorizontal: SPACING.base, marginTop: SPACING.md, borderRadius: RADIUS.lg, padding: SPACING.base, backgroundColor: '#FFF', borderWidth: 1, borderColor: COLORS.border },
+  suggestTitle: { fontSize: 15, fontWeight: '800', color: COLORS.text.primary, marginBottom: 2 },
+  suggestSub: { fontSize: 12, color: COLORS.text.secondary, marginBottom: 12 },
+  suggestCard: { backgroundColor: '#F7F7F7', borderRadius: RADIUS.md, padding: 10, marginRight: 10, alignItems: 'center', width: 90, borderWidth: 1, borderColor: COLORS.border },
   suggestName: { fontSize: 11, fontWeight: '600', color: COLORS.text.primary, marginTop: 4 },
-  suggestPrice: { fontSize: 12, fontWeight: '700', color: COLORS.primary },
-  addSmallBtn: { marginTop: 4, width: 20, height: 20, borderRadius: 10, backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center' },
+  suggestPrice: { fontSize: 12, fontWeight: '700', color: COLORS.text.primary },
+  suggestAddBtn: { marginTop: 6, borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 2 },
+  suggestAddText: { fontSize: 10, fontWeight: '800', color: COLORS.primary },
+
   sectionLabel: { fontSize: 15, fontWeight: '800', color: COLORS.text.primary, marginBottom: 12 },
   slotsRow: { flexDirection: 'row', gap: 8 },
   slot: { flex: 1, borderWidth: 1.5, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 8, alignItems: 'center' },
-  slotActive: { borderColor: COLORS.primary, backgroundColor: '#E8F5E9' },
+  slotActive: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
   slotLabel: { fontSize: 12, fontWeight: '700', color: COLORS.text.secondary, marginTop: 2 },
   slotLabelActive: { color: COLORS.primary },
   slotSub: { fontSize: 9, color: COLORS.text.muted, textAlign: 'center', marginTop: 1 },
@@ -242,15 +244,18 @@ const styles = StyleSheet.create({
   totalRow: { borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 10, marginTop: 4 },
   totalLabel: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary },
   totalValue: { fontSize: 18, fontWeight: '800', color: COLORS.primary },
-  freeDeliveryHint: { fontSize: 12, color: COLORS.accent, fontWeight: '600', marginTop: 6 },
+  freeDeliveryHint: { fontSize: 12, color: COLORS.status.warning, fontWeight: '600', marginTop: 6 },
   footer: {
     backgroundColor: '#FFF', flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderTopWidth: 1, borderTopColor: COLORS.border, ...SHADOW.lg,
+    borderTopWidth: 1, borderTopColor: COLORS.border,
   },
-  footerTotal: { fontSize: 20, fontWeight: '800', color: COLORS.primary },
+  footerTotal: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary },
   footerItems: { fontSize: 12, color: COLORS.text.muted },
-  checkoutBtn: { borderRadius: RADIUS.full, overflow: 'hidden' },
-  checkoutGrad: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 20 },
+  checkoutBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingVertical: 14, paddingHorizontal: 20,
+  },
   checkoutText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
 });

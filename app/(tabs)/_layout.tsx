@@ -1,4 +1,4 @@
-// app/(tabs)/_layout.tsx - Bottom Tab Navigator
+// app/(tabs)/_layout.tsx - Bottom Tab Navigator (Blinkit-inspired)
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
@@ -41,28 +41,28 @@ export default function TabLayout() {
       <Tabs.Screen
         name="orders"
         options={{
-          tabBarLabel: 'Orders',
-          tabBarIcon: ({ color, focused }) => (
-            <Icon name={focused ? 'receipt' : 'receipt-outline'} size={24} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          tabBarLabel: 'Cart',
+          tabBarLabel: 'Reorder',
           tabBarIcon: ({ color, focused }) => (
             <View>
-              <Icon name={focused ? 'cart' : 'cart-outline'} size={24} color={color} />
+              <Icon name={focused ? 'cart-arrow-down' : 'cart-arrow-down'} size={24} color={color} />
               <CartBadge count={cartCount} />
             </View>
           ),
         }}
       />
       <Tabs.Screen
+        name="cart"
+        options={{
+          tabBarLabel: 'Categories',
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name={focused ? 'view-grid' : 'view-grid-outline'} size={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
-          tabBarLabel: 'Profile',
+          tabBarLabel: 'Account',
           tabBarIcon: ({ color, focused }) => (
             <Icon name={focused ? 'account' : 'account-outline'} size={24} color={color} />
           ),
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -8,
-    backgroundColor: COLORS.accent,
+    backgroundColor: '#E52020',
     borderRadius: 999,
     minWidth: 16,
     height: 16,

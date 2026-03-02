@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   toggleBtnActive: { borderColor: COLORS.status.warning + '50' },
   toggleText: { fontSize: 13, fontWeight: '600' },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
-  activeBadge: { backgroundColor: '#E8F5E9' },
+  activeBadge: { backgroundColor: '#EAF7EB' },
   pausedBadge: { backgroundColor: '#FFF3E0' },
   statusText: { fontSize: 12, fontWeight: '700' },
   activeText: { color: COLORS.primary },

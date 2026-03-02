@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   markAllText: { fontSize: 13, color: COLORS.primary, fontWeight: '600' },
   unreadBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#E8F5E9', paddingHorizontal: SPACING.base,
+    backgroundColor: '#EAF7EB', paddingHorizontal: SPACING.base,
     paddingVertical: SPACING.sm,
   },
   unreadText: { fontSize: 13, color: COLORS.primary, fontWeight: '500' },
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md, marginBottom: 10, ...SHADOW.sm,
     borderWidth: 1, borderColor: COLORS.border,
   },
-  notifUnread: { backgroundColor: '#F1F8E9', borderColor: COLORS.primaryLight + '30' },
+  notifUnread: { backgroundColor: '#EAF7EB', borderColor: COLORS.primaryLight + '30' },
   iconCircle: {
     width: 44, height: 44, borderRadius: 22,
     justifyContent: 'center', alignItems: 'center',

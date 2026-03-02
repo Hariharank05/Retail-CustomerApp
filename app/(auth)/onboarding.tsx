@@ -1,4 +1,4 @@
-// app/(auth)/onboarding.tsx - Onboarding Slides
+// app/(auth)/onboarding.tsx - Onboarding Slides (Blinkit-style)
 import React, { useState, useRef } from 'react';
 import {
   View, Text, StyleSheet, FlatList,
@@ -16,28 +16,32 @@ const slides = [
     emoji: '\ud83c\udfea',
     title: 'Your Local Store Online',
     subtitle: 'Order directly from your favourite neighbourhood supermarket. No middlemen, no inflated prices.',
-    bg: ['#1B5E20', '#2E7D32'] as const,
+    bg: ['#F8CB46', '#F5C03C'] as const,
+    dark: true,
   },
   {
     id: '2',
     emoji: '\ud83d\ude80',
     title: 'Fast & Reliable Delivery',
     subtitle: 'Get your groceries delivered to your doorstep with real-time order tracking and delivery updates.',
-    bg: ['#00796B', '#00ACC1'] as const,
+    bg: ['#0C831F', '#318616'] as const,
+    dark: false,
   },
   {
     id: '3',
     emoji: '\ud83d\udcb0',
     title: 'Zero Extra Commission',
     subtitle: 'We charge shops a one-time fee, not per order \u2014 so you always get the best price on your groceries.',
-    bg: ['#E65100', '#FF6F00'] as const,
+    bg: ['#F8CB46', '#F5C03C'] as const,
+    dark: true,
   },
   {
     id: '4',
     emoji: '\ud83d\udde3\ufe0f',
     title: 'Voice Search in Tamil & English',
     subtitle: 'Just say "Vengayam 2 kilo" and add it to your cart instantly. Easy for everyone!',
-    bg: ['#4527A0', '#7B1FA2'] as const,
+    bg: ['#0C831F', '#318616'] as const,
+    dark: false,
   },
 ];
 
@@ -57,6 +61,9 @@ export default function OnboardingScreen() {
 
   const skip = () => router.replace('/(auth)/login');
 
+  const currentSlide = slides[currentIndex];
+  const isDark = currentSlide?.dark;
+
   return (
     <View style={styles.container}>
       <FlatList
@@ -73,8 +80,8 @@ export default function OnboardingScreen() {
         renderItem={({ item }) => (
           <LinearGradient colors={item.bg} style={styles.slide}>
             <Text style={styles.emoji}>{item.emoji}</Text>
-            <Text style={styles.title}>{item.title}</Text>
-            <Text style={styles.subtitle}>{item.subtitle}</Text>
+            <Text style={[styles.title, item.dark && styles.titleDark]}>{item.title}</Text>
+            <Text style={[styles.subtitle, item.dark && styles.subtitleDark]}>{item.subtitle}</Text>
           </LinearGradient>
         )}
       />
@@ -89,11 +96,9 @@ export default function OnboardingScreen() {
             <Text style={styles.skipText}>Skip</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={next} style={styles.nextBtn}>
-            <LinearGradient colors={COLORS.gradient.primary} style={styles.nextGrad}>
-              <Text style={styles.nextText}>
-                {currentIndex === slides.length - 1 ? 'Get Started' : 'Next'}
-              </Text>
-            </LinearGradient>
+            <Text style={styles.nextText}>
+              {currentIndex === slides.length - 1 ? 'Get Started' : 'Next'}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -116,10 +121,12 @@ const styles = StyleSheet.create({
     fontSize: 28, fontWeight: '800', color: '#FFF',
     textAlign: 'center', lineHeight: 36, marginBottom: 16,
   },
+  titleDark: { color: COLORS.headerText },
   subtitle: {
     fontSize: 16, color: 'rgba(255,255,255,0.85)',
     textAlign: 'center', lineHeight: 24,
   },
+  subtitleDark: { color: 'rgba(31,31,31,0.7)' },
   footer: {
     backgroundColor: '#FFF',
     paddingVertical: 24,
@@ -131,7 +138,9 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   skipBtn: { padding: 12 },
   skipText: { color: COLORS.text.muted, fontSize: 15, fontWeight: '600' },
-  nextBtn: { borderRadius: RADIUS.full, overflow: 'hidden' },
-  nextGrad: { paddingVertical: 14, paddingHorizontal: 32 },
+  nextBtn: {
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingVertical: 14, paddingHorizontal: 32,
+  },
   nextText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
 });

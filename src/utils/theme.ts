@@ -1,34 +1,37 @@
-// src/utils/theme.ts
+// src/utils/theme.ts - Blinkit-inspired design tokens
 
 export const COLORS = {
-  primary: '#1B5E20',
-  primaryLight: '#2E7D32',
-  primaryDark: '#0A3D1F',
-  accent: '#FF6F00',
-  accentLight: '#FFB300',
-  secondary: '#00796B',
-  background: '#F9FAF7',
+  primary: '#0C831F',
+  primaryLight: '#318616',
+  primaryDark: '#064E12',
+  accent: '#F8CB46',
+  accentLight: '#FFDC73',
+  secondary: '#0C831F',
+  background: '#F7F7F7',
   surface: '#FFFFFF',
   card: '#FFFFFF',
-  border: '#E8EDE6',
-  divider: '#F0F4EE',
+  border: '#E8E8E8',
+  divider: '#F0F0F0',
+  header: '#F8CB46',
+  headerText: '#1F1F1F',
   text: {
-    primary: '#1A2315',
-    secondary: '#4A5C42',
-    muted: '#8A9E84',
+    primary: '#1F1F1F',
+    secondary: '#666666',
+    muted: '#999999',
     white: '#FFFFFF',
-    accent: '#FF6F00',
+    accent: '#0C831F',
   },
   status: {
-    success: '#388E3C',
+    success: '#0C831F',
     warning: '#F57C00',
     error: '#D32F2F',
     info: '#1565C0',
   },
   gradient: {
-    primary: ['#1B5E20', '#2E7D32'] as const,
-    accent: ['#FF6F00', '#FFB300'] as const,
-    card: ['#F9FAF7', '#F0F4EE'] as const,
+    primary: ['#0C831F', '#318616'] as const,
+    accent: ['#F8CB46', '#FFDC73'] as const,
+    header: ['#F8CB46', '#F5C03C'] as const,
+    card: ['#F7F7F7', '#F0F0F0'] as const,
   },
 };
 
@@ -71,14 +74,14 @@ export const RADIUS = {
 
 export const SHADOW = {
   sm: {
-    shadowColor: '#1B5E20',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
   },
   md: {
-    shadowColor: '#1B5E20',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 8,

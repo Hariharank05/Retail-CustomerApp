@@ -1,17 +1,16 @@
-// app/order-detail.tsx - Order Detail Screen
+// app/order-detail.tsx - Order Detail Screen (Blinkit-style)
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   SafeAreaView, StatusBar,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
+import { COLORS, SPACING, RADIUS } from '@/src/utils/theme';
 import ordersData from '@/data/orders.json';
 
 const STATUS_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
-  delivered: { color: COLORS.primary, bg: '#E8F5E9', icon: 'check-circle' },
+  delivered: { color: COLORS.primary, bg: '#EAF7EB', icon: 'check-circle' },
   out_for_delivery: { color: COLORS.status.info, bg: '#E3F2FD', icon: 'truck-delivery' },
   preparing: { color: COLORS.status.warning, bg: '#FFF3E0', icon: 'food' },
   confirmed: { color: COLORS.secondary, bg: '#E0F2F1', icon: 'clipboard-check' },
@@ -189,10 +188,8 @@ export default function OrderDetailScreen() {
         {/* Reorder Button */}
         {order.status === 'delivered' && (
           <TouchableOpacity style={styles.reorderBtn}>
-            <LinearGradient colors={COLORS.gradient.primary} style={styles.reorderGrad}>
-              <Icon name="replay" size={18} color="#FFF" />
-              <Text style={styles.reorderText}>Reorder</Text>
-            </LinearGradient>
+            <Icon name="replay" size={18} color="#FFF" />
+            <Text style={styles.reorderText}>Reorder</Text>
           </TouchableOpacity>
         )}
 
@@ -245,7 +242,7 @@ const styles = StyleSheet.create({
   itemEmoji: { fontSize: 24, marginRight: 10 },
   itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
   itemUnit: { fontSize: 12, color: COLORS.text.muted },
-  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+  itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
 
   addressCard: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -261,7 +258,7 @@ const styles = StyleSheet.create({
   },
   partnerAvatar: {
     width: 44, height: 44, borderRadius: 22,
-    backgroundColor: '#E8F5E9', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#EAF7EB', justifyContent: 'center', alignItems: 'center',
   },
   partnerName: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary, marginLeft: 10 },
   partnerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 10, marginTop: 2 },
@@ -270,7 +267,7 @@ const styles = StyleSheet.create({
   partnerVehicle: { fontSize: 12, color: COLORS.text.muted },
   callBtn: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: '#E8F5E9', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#EAF7EB', justifyContent: 'center', alignItems: 'center',
   },
 
   timelineRow: { flexDirection: 'row', minHeight: 60 },
@@ -292,7 +289,7 @@ const styles = StyleSheet.create({
 
   billCard: {
     backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.base, ...SHADOW.sm,
+    padding: SPACING.base,
     borderWidth: 1, borderColor: COLORS.border,
   },
   billRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
@@ -302,10 +299,11 @@ const styles = StyleSheet.create({
   billTotal: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary },
   billTotalValue: { fontSize: 16, fontWeight: '800', color: COLORS.primary },
 
-  reorderBtn: { marginHorizontal: SPACING.base, borderRadius: RADIUS.full, overflow: 'hidden' },
-  reorderGrad: {
+  reorderBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, paddingVertical: 14,
+    gap: 8, marginHorizontal: SPACING.base,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingVertical: 14,
   },
   reorderText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
 });

@@ -1,21 +1,29 @@
-// app/category.tsx - Category Products Screen
-import React from 'react';
+// app/category.tsx - Category Products Screen (Blinkit-style with sidebar)
+import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  Image, SafeAreaView, StatusBar,
+  Image, SafeAreaView, StatusBar, ScrollView, Dimensions,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import productsData from '@/data/products.json';
+import categoriesData from '@/data/categories.json';
+
+const SIDEBAR_WIDTH = 76;
+const SCREEN_WIDTH = Dimensions.get('window').width;
+const GRID_WIDTH = SCREEN_WIDTH - SIDEBAR_WIDTH;
+const CARD_WIDTH = (GRID_WIDTH - SPACING.md * 2 - 10) / 2;
 
 export default function CategoryScreen() {
   const router = useRouter();
   const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
   const { addToCart, cartItems, updateQuantity } = useCart();
 
-  const products = productsData.filter(p => p.category === name);
+  const [activeCategory, setActiveCategory] = useState(name || categoriesData[0]?.name);
+
+  const products = productsData.filter(p => p.category === activeCategory);
 
   const renderProduct = ({ item }: { item: any }) => {
     const cartItem = cartItems.find(i => i.id === item.id);
@@ -28,33 +36,35 @@ export default function CategoryScreen() {
         onPress={() => router.push({ pathname: '/product-detail', params: { id: item.id } })}
       >
         <View style={styles.imageWrap}>
-          <Image source={{ uri: item.image }} style={styles.productImage} />
+          <Image source={{ uri: item.image }} style={styles.productImage} resizeMode="cover" />
           {item.discount && (
             <View style={styles.discountBadge}>
               <Text style={styles.discountText}>{item.discount}</Text>
             </View>
           )}
-        </View>
-        <Text style={styles.productName} numberOfLines={1}>{item.name}</Text>
-        <Text style={styles.productUnit}>{item.unit}</Text>
-        <View style={styles.productBottom}>
-          <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
           {qty === 0 ? (
             <TouchableOpacity style={styles.addBtn} onPress={() => addToCart(item)}>
-              <Icon name="plus" size={16} color="#FFF" />
+              <Text style={styles.addBtnText}>ADD</Text>
             </TouchableOpacity>
           ) : (
             <View style={styles.qtyControl}>
               <TouchableOpacity onPress={() => updateQuantity(item.id, qty - 1)} style={styles.qtyBtn}>
-                <Icon name="minus" size={12} color={COLORS.primary} />
+                <Icon name="minus" size={14} color="#FFF" />
               </TouchableOpacity>
               <Text style={styles.qtyText}>{qty}</Text>
               <TouchableOpacity onPress={() => addToCart(item)} style={styles.qtyBtn}>
-                <Icon name="plus" size={12} color={COLORS.primary} />
+                <Icon name="plus" size={14} color="#FFF" />
               </TouchableOpacity>
             </View>
           )}
         </View>
+        <View style={styles.deliveryRow}>
+          <Icon name="clock-outline" size={10} color={COLORS.text.muted} />
+          <Text style={styles.deliveryTime}>10 MINS</Text>
+        </View>
+        <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
+        <Text style={styles.productUnit}>{item.unit}</Text>
+        <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
       </TouchableOpacity>
     );
   };
@@ -66,25 +76,56 @@ export default function CategoryScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.back}>
           <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
         </TouchableOpacity>
-        <Text style={styles.title}>{name || 'Category'}</Text>
-        <Text style={styles.count}>{products.length} items</Text>
+        <Text style={styles.title}>{activeCategory || 'Category'}</Text>
+        <TouchableOpacity onPress={() => router.push('/search')}>
+          <Icon name="magnify" size={22} color={COLORS.text.primary} />
+        </TouchableOpacity>
       </View>
-      {products.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={{ fontSize: 64 }}>{'\ud83d\udd0d'}</Text>
-          <Text style={styles.emptyTitle}>No products found</Text>
-          <Text style={styles.emptySub}>Check back soon for new additions</Text>
+
+      <View style={styles.body}>
+        {/* Left Sidebar */}
+        <ScrollView style={styles.sidebar} showsVerticalScrollIndicator={false}>
+          {categoriesData.map(cat => {
+            const isActive = cat.name === activeCategory;
+            return (
+              <TouchableOpacity
+                key={cat.id}
+                style={[styles.sidebarItem, isActive && styles.sidebarItemActive]}
+                onPress={() => setActiveCategory(cat.name)}
+                activeOpacity={0.7}
+              >
+                {isActive && <View style={styles.activeIndicator} />}
+                <View style={[styles.sidebarImageWrap, { backgroundColor: cat.color }]}>
+                  <Image source={{ uri: cat.image }} style={styles.sidebarImage} />
+                </View>
+                <Text style={[styles.sidebarLabel, isActive && styles.sidebarLabelActive]} numberOfLines={2}>
+                  {cat.name}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Right Content */}
+        <View style={styles.content}>
+          {products.length === 0 ? (
+            <View style={styles.empty}>
+              <Text style={{ fontSize: 48 }}>{'\ud83d\udd0d'}</Text>
+              <Text style={styles.emptyTitle}>No products found</Text>
+              <Text style={styles.emptySub}>Check back soon</Text>
+            </View>
+          ) : (
+            <FlatList
+              data={products}
+              keyExtractor={item => item.id}
+              renderItem={renderProduct}
+              numColumns={2}
+              contentContainerStyle={styles.grid}
+              columnWrapperStyle={styles.row}
+            />
+          )}
         </View>
-      ) : (
-        <FlatList
-          data={products}
-          keyExtractor={item => item.id}
-          renderItem={renderProduct}
-          numColumns={2}
-          contentContainerStyle={styles.list}
-          columnWrapperStyle={styles.row}
-        />
-      )}
+      </View>
     </SafeAreaView>
   );
 }
@@ -97,39 +138,74 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   back: { marginRight: SPACING.md },
-  title: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, flex: 1 },
-  count: { fontSize: 13, color: COLORS.text.muted },
-  empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
-  emptyTitle: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary, marginTop: 16 },
-  emptySub: { fontSize: 14, color: COLORS.text.muted, textAlign: 'center' },
-  list: { padding: SPACING.base },
-  row: { gap: 12 },
-  productCard: {
-    flex: 1, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.md, marginBottom: 12, ...SHADOW.sm,
-    borderWidth: 1, borderColor: COLORS.border,
+  title: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, flex: 1 },
+
+  body: { flex: 1, flexDirection: 'row' },
+
+  // Sidebar
+  sidebar: {
+    width: SIDEBAR_WIDTH, backgroundColor: '#FFF',
+    borderRightWidth: 1, borderRightColor: COLORS.border,
   },
-  imageWrap: { position: 'relative', marginBottom: 8 },
-  productImage: { width: '100%', height: 100, borderRadius: RADIUS.md },
+  sidebarItem: {
+    alignItems: 'center', paddingVertical: 12,
+    paddingHorizontal: 4, position: 'relative',
+  },
+  sidebarItemActive: { backgroundColor: COLORS.background },
+  activeIndicator: {
+    position: 'absolute', left: 0, top: 4, bottom: 4,
+    width: 3, backgroundColor: COLORS.primary, borderTopRightRadius: 3, borderBottomRightRadius: 3,
+  },
+  sidebarImageWrap: {
+    width: 44, height: 44, borderRadius: RADIUS.md,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 4,
+  },
+  sidebarImage: { width: 30, height: 30, borderRadius: 15 },
+  sidebarLabel: { fontSize: 9, fontWeight: '600', color: COLORS.text.muted, textAlign: 'center' },
+  sidebarLabelActive: { color: COLORS.primary, fontWeight: '700' },
+
+  // Content
+  content: { flex: 1 },
+  grid: { padding: SPACING.md },
+  row: { gap: 10 },
+
+  // Product Card (Blinkit-style)
+  productCard: {
+    width: CARD_WIDTH, backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    borderWidth: 1, borderColor: COLORS.border, marginBottom: 12,
+    overflow: 'hidden',
+  },
+  imageWrap: { position: 'relative' },
+  productImage: { width: '100%', height: 100, backgroundColor: '#F7F7F7' },
   discountBadge: {
-    position: 'absolute', top: 0, right: 0,
-    backgroundColor: COLORS.accent, borderRadius: RADIUS.sm,
+    position: 'absolute', top: 6, left: 6,
+    backgroundColor: '#536DFE', borderRadius: 4,
     paddingHorizontal: 5, paddingVertical: 2,
   },
   discountText: { fontSize: 8, color: '#FFF', fontWeight: '700' },
-  productName: { fontSize: 13, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },
-  productUnit: { fontSize: 11, color: COLORS.text.muted, marginBottom: 8 },
-  productBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  productPrice: { fontSize: 15, fontWeight: '800', color: COLORS.primary },
   addBtn: {
-    width: 28, height: 28, borderRadius: RADIUS.full,
-    backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center',
+    position: 'absolute', bottom: -14, right: 6,
+    borderWidth: 1.5, borderColor: COLORS.primary,
+    borderRadius: RADIUS.sm, backgroundColor: '#FFF',
+    paddingHorizontal: 12, paddingVertical: 3,
+    ...SHADOW.sm,
   },
+  addBtnText: { fontSize: 11, fontWeight: '800', color: COLORS.primary },
   qtyControl: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.full,
-    paddingHorizontal: 6, paddingVertical: 2,
+    position: 'absolute', bottom: -14, right: 6,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.sm,
+    paddingHorizontal: 4, paddingVertical: 2, ...SHADOW.sm,
   },
-  qtyBtn: { padding: 2 },
-  qtyText: { fontSize: 12, fontWeight: '700', color: COLORS.primary, minWidth: 14, textAlign: 'center' },
+  qtyBtn: { padding: 3 },
+  qtyText: { fontSize: 12, fontWeight: '700', color: '#FFF', minWidth: 16, textAlign: 'center' },
+  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, marginTop: 18 },
+  deliveryTime: { fontSize: 8, fontWeight: '700', color: COLORS.text.muted },
+  productName: { fontSize: 11, fontWeight: '600', color: COLORS.text.primary, paddingHorizontal: 8, marginTop: 2, lineHeight: 14 },
+  productUnit: { fontSize: 10, color: COLORS.text.muted, paddingHorizontal: 8, marginTop: 1 },
+  productPrice: { fontSize: 13, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 8, paddingBottom: 10, marginTop: 2 },
+
+  empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
+  emptyTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginTop: 12 },
+  emptySub: { fontSize: 13, color: COLORS.text.muted, textAlign: 'center' },
 });

@@ -1,4 +1,4 @@
-// app/(tabs)/orders.tsx - Order History Screen
+// app/(tabs)/orders.tsx - Order History Screen (Blinkit-style)
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   emptySub: { fontSize: 14, color: COLORS.text.muted, textAlign: 'center' },
   orderCard: {
     backgroundColor: '#FFF', borderRadius: RADIUS.lg, padding: SPACING.base,
-    marginBottom: 12, ...SHADOW.sm, borderWidth: 1, borderColor: COLORS.border,
+    marginBottom: 12, borderWidth: 1, borderColor: COLORS.border,
   },
   orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   orderId: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
   },
   moreText: { fontSize: 10, fontWeight: '700', color: COLORS.text.muted },
-  orderTotal: { fontSize: 18, fontWeight: '800', color: COLORS.primary },
+  orderTotal: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
   orderBottom: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: COLORS.divider, paddingTop: 8 },
   orderDate: { fontSize: 12, color: COLORS.text.muted },
   orderItemCount: { fontSize: 12, color: COLORS.text.muted },

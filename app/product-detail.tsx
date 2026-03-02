@@ -1,10 +1,9 @@
-// app/product-detail.tsx - Product Detail Screen
-import React, { useState } from 'react';
+// app/product-detail.tsx - Product Detail Screen (Blinkit-style)
+import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   Image, SafeAreaView, StatusBar,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
@@ -41,15 +40,7 @@ export default function ProductDetailScreen() {
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-            <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Product Details</Text>
-        </View>
-
-        {/* Image */}
+        {/* Image with overlay actions */}
         <View style={styles.imageContainer}>
           <Image source={{ uri: product.image }} style={styles.productImage} resizeMode="cover" />
           {product.discount && (
@@ -57,11 +48,29 @@ export default function ProductDetailScreen() {
               <Text style={styles.discountText}>{product.discount}</Text>
             </View>
           )}
+          <View style={styles.imageOverlay}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.overlayBtn}>
+              <Icon name="arrow-left" size={22} color={COLORS.text.primary} />
+            </TouchableOpacity>
+            <View style={styles.overlayRight}>
+              <TouchableOpacity style={styles.overlayBtn}>
+                <Icon name="heart-outline" size={22} color={COLORS.text.primary} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.overlayBtn}>
+                <Icon name="share-variant-outline" size={22} color={COLORS.text.primary} />
+              </TouchableOpacity>
+            </View>
+          </View>
+          {/* Delivery time badge */}
+          <View style={styles.deliveryBadge}>
+            <Icon name="clock-outline" size={12} color={COLORS.text.muted} />
+            <Text style={styles.deliveryText}>10 MINS</Text>
+          </View>
         </View>
 
         {/* Info */}
         <View style={styles.infoSection}>
-          <Text style={styles.productName}>{product.emoji} {product.name}</Text>
+          <Text style={styles.productName}>{product.name}</Text>
           <Text style={styles.productUnit}>{product.unit}</Text>
 
           <View style={styles.priceRow}>
@@ -95,19 +104,6 @@ export default function ProductDetailScreen() {
               </TouchableOpacity>
             </View>
           </View>
-
-          {/* Add to Cart Button */}
-          <TouchableOpacity
-            style={styles.addToCartBtn}
-            onPress={() => { if (qty === 0) addToCart(product as any); }}
-          >
-            <LinearGradient colors={COLORS.gradient.primary} style={styles.addToCartGrad}>
-              <Icon name="cart-plus" size={20} color="#FFF" />
-              <Text style={styles.addToCartText}>
-                {qty > 0 ? `${qty} in Cart \u2022 \u20B9${product.price * qty}` : 'Add to Cart'}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
         </View>
 
         {/* Related Products */}
@@ -130,8 +126,34 @@ export default function ProductDetailScreen() {
           </View>
         )}
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: 100 }} />
       </ScrollView>
+
+      {/* Sticky Bottom Bar */}
+      <View style={styles.stickyBar}>
+        <View>
+          <Text style={styles.stickyPrice}>{'\u20B9'}{product.price}</Text>
+          {product.discount && (
+            <Text style={styles.stickyMrp}>MRP {'\u20B9'}{Math.round(product.price * 1.2)}</Text>
+          )}
+        </View>
+        {qty === 0 ? (
+          <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(product as any)}>
+            <Icon name="cart-plus" size={20} color="#FFF" />
+            <Text style={styles.addToCartText}>Add to Cart</Text>
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.stickyQtyControl}>
+            <TouchableOpacity onPress={() => updateQuantity(product.id, qty - 1)} style={styles.stickyQtyBtn}>
+              <Icon name="minus" size={18} color="#FFF" />
+            </TouchableOpacity>
+            <Text style={styles.stickyQtyText}>{qty} in cart</Text>
+            <TouchableOpacity onPress={() => addToCart(product as any)} style={styles.stickyQtyBtn}>
+              <Icon name="plus" size={18} color="#FFF" />
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
     </SafeAreaView>
   );
 }
@@ -146,21 +168,38 @@ const styles = StyleSheet.create({
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
   imageContainer: { position: 'relative', backgroundColor: '#FFF' },
-  productImage: { width: '100%', height: 280 },
+  productImage: { width: '100%', height: 300 },
   discountBadge: {
-    position: 'absolute', top: 12, right: 12,
-    backgroundColor: COLORS.accent, borderRadius: RADIUS.md,
-    paddingHorizontal: 10, paddingVertical: 4,
+    position: 'absolute', top: 60, left: 12,
+    backgroundColor: '#536DFE', borderRadius: 4,
+    paddingHorizontal: 8, paddingVertical: 3,
   },
   discountText: { fontSize: 12, color: '#FFF', fontWeight: '700' },
+  imageOverlay: {
+    position: 'absolute', top: 10, left: 12, right: 12,
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+  },
+  overlayBtn: {
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.9)', justifyContent: 'center', alignItems: 'center',
+    ...SHADOW.sm,
+  },
+  overlayRight: { flexDirection: 'row', gap: 8 },
+  deliveryBadge: {
+    position: 'absolute', bottom: 12, left: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: RADIUS.sm,
+    paddingHorizontal: 8, paddingVertical: 4,
+  },
+  deliveryText: { fontSize: 10, fontWeight: '700', color: COLORS.text.muted },
+
   infoSection: {
     backgroundColor: '#FFF', padding: SPACING.base, marginTop: 2,
-    borderTopLeftRadius: RADIUS.lg, borderTopRightRadius: RADIUS.lg,
   },
-  productName: { fontSize: 24, fontWeight: '800', color: COLORS.text.primary, marginBottom: 4 },
+  productName: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary, marginBottom: 4 },
   productUnit: { fontSize: 14, color: COLORS.text.muted, marginBottom: 12 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  price: { fontSize: 28, fontWeight: '800', color: COLORS.primary },
+  price: { fontSize: 26, fontWeight: '800', color: COLORS.text.primary },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   ratingText: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   reviewText: { fontSize: 12, color: COLORS.text.muted },
@@ -175,20 +214,38 @@ const styles = StyleSheet.create({
   },
   qtyBtnDisabled: { borderColor: COLORS.border },
   qtyText: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary, minWidth: 24, textAlign: 'center' },
-  addToCartBtn: { borderRadius: RADIUS.full, overflow: 'hidden' },
-  addToCartGrad: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, paddingVertical: 16,
-  },
-  addToCartText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+
   relatedSection: { padding: SPACING.base },
   relatedTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, marginBottom: 12 },
   relatedCard: {
-    width: 120, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.sm, marginRight: 10, ...SHADOW.sm,
+    width: 120, backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    padding: SPACING.sm, marginRight: 10,
     borderWidth: 1, borderColor: COLORS.border,
   },
   relatedImage: { width: '100%', height: 80, borderRadius: RADIUS.md, marginBottom: 6 },
   relatedName: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary },
-  relatedPrice: { fontSize: 13, fontWeight: '700', color: COLORS.primary, marginTop: 2 },
+  relatedPrice: { fontSize: 13, fontWeight: '700', color: COLORS.text.primary, marginTop: 2 },
+
+  // Sticky Bottom Bar
+  stickyBar: {
+    position: 'absolute', bottom: 0, left: 0, right: 0,
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    backgroundColor: '#FFF', paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
+    borderTopWidth: 1, borderTopColor: COLORS.border,
+  },
+  stickyPrice: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary },
+  stickyMrp: { fontSize: 12, color: COLORS.text.muted, textDecorationLine: 'line-through' },
+  addToCartBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingVertical: 14, paddingHorizontal: 24,
+  },
+  addToCartText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+  stickyQtyControl: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingHorizontal: 4, paddingVertical: 4,
+  },
+  stickyQtyBtn: { padding: 8 },
+  stickyQtyText: { fontSize: 14, fontWeight: '700', color: '#FFF', paddingHorizontal: 12 },
 });

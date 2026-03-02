@@ -4,7 +4,6 @@ import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
   ScrollView, SafeAreaView, KeyboardAvoidingView, Platform,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, RADIUS, SPACING } from '@/src/utils/theme';
@@ -68,9 +67,7 @@ export default function RegisterScreen() {
           </View>
 
           <TouchableOpacity style={styles.btn} onPress={handleRegister}>
-            <LinearGradient colors={COLORS.gradient.primary} style={styles.btnGrad}>
-              <Text style={styles.btnText}>Register & Get OTP</Text>
-            </LinearGradient>
+            <Text style={styles.btnText}>Register & Get OTP</Text>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => router.push('/(auth)/login')} style={styles.loginLink}>
@@ -97,8 +94,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12,
     fontSize: 15, color: COLORS.text.primary, backgroundColor: '#FAFAFA',
   },
-  btn: { borderRadius: RADIUS.full, overflow: 'hidden', marginTop: 8, marginBottom: 16 },
-  btnGrad: { paddingVertical: 15, alignItems: 'center' },
+  btn: { borderRadius: RADIUS.full, backgroundColor: COLORS.primary, paddingVertical: 15, alignItems: 'center', marginTop: 8, marginBottom: 16 },
   btnText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
   loginLink: { alignItems: 'center', marginBottom: 24 },
   loginText: { fontSize: 14, color: COLORS.text.secondary },

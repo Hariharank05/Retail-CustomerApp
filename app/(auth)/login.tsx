@@ -1,10 +1,9 @@
-// app/(auth)/login.tsx - Login Screen
+// app/(auth)/login.tsx - Login Screen (Blinkit-style)
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
   KeyboardAvoidingView, Platform, ScrollView, SafeAreaView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, RADIUS, SPACING } from '@/src/utils/theme';
@@ -36,15 +35,15 @@ export default function LoginScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-            <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
+            <Icon name="arrow-left" size={24} color={COLORS.headerText} />
           </TouchableOpacity>
 
           <View style={styles.heroSection}>
-            <LinearGradient colors={COLORS.gradient.primary} style={styles.heroBg}>
+            <View style={styles.heroBg}>
               <Text style={styles.heroEmoji}>{'\ud83d\uded2'}</Text>
               <Text style={styles.heroTitle}>Customer Login</Text>
               <Text style={styles.heroSub}>Enter your mobile number to continue</Text>
-            </LinearGradient>
+            </View>
           </View>
 
           <View style={styles.form}>
@@ -69,12 +68,7 @@ export default function LoginScreen() {
               onPress={handleSendOTP}
               disabled={phone.length < 10}
             >
-              <LinearGradient
-                colors={phone.length < 10 ? ['#CCC', '#BBB'] : COLORS.gradient.primary}
-                style={styles.btnGrad}
-              >
-                <Text style={styles.btnText}>Send OTP</Text>
-              </LinearGradient>
+              <Text style={styles.btnText}>Send OTP</Text>
             </TouchableOpacity>
 
             <View style={styles.divider}>
@@ -107,10 +101,11 @@ const styles = StyleSheet.create({
   heroBg: {
     paddingVertical: 48, paddingHorizontal: 24,
     alignItems: 'center',
+    backgroundColor: COLORS.header,
   },
   heroEmoji: { fontSize: 52, marginBottom: 12 },
-  heroTitle: { fontSize: 26, fontWeight: '800', color: '#FFF', marginBottom: 8 },
-  heroSub: { fontSize: 14, color: 'rgba(255,255,255,0.8)' },
+  heroTitle: { fontSize: 26, fontWeight: '800', color: COLORS.headerText, marginBottom: 8 },
+  heroSub: { fontSize: 14, color: 'rgba(31,31,31,0.7)' },
   form: { padding: 24 },
   label: { fontSize: 13, color: COLORS.text.secondary, fontWeight: '600', marginBottom: 8, marginTop: 8 },
   inputRow: {
@@ -125,9 +120,11 @@ const styles = StyleSheet.create({
   },
   prefixText: { fontWeight: '600', color: COLORS.text.secondary, fontSize: 14 },
   input: { flex: 1, paddingHorizontal: 14, fontSize: 16, color: COLORS.text.primary },
-  btn: { borderRadius: RADIUS.full, overflow: 'hidden', marginBottom: 16 },
-  btnDisabled: {},
-  btnGrad: { paddingVertical: 15, alignItems: 'center' },
+  btn: {
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
+    paddingVertical: 15, alignItems: 'center', marginBottom: 16,
+  },
+  btnDisabled: { backgroundColor: '#CCC' },
   btnText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
   divider: { flexDirection: 'row', alignItems: 'center', marginVertical: 16 },
   divLine: { flex: 1, height: 1, backgroundColor: COLORS.border },

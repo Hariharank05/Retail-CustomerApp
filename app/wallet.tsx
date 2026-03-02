@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     width: 40, height: 40, borderRadius: 20,
     justifyContent: 'center', alignItems: 'center',
   },
-  txnIconCredit: { backgroundColor: '#E8F5E9' },
+  txnIconCredit: { backgroundColor: '#EAF7EB' },
   txnIconDebit: { backgroundColor: '#FFEBEE' },
   txnInfo: { flex: 1, marginLeft: 12 },
   txnDesc: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },

@@ -19,11 +19,13 @@ export default function SeeAllScreen() {
 
   const renderCategory = ({ item }: { item: any }) => (
     <TouchableOpacity
-      style={[styles.catCard, { backgroundColor: item.color }]}
+      style={styles.catCard}
       onPress={() => router.push({ pathname: '/category', params: { id: item.id, name: item.name } })}
     >
-      <Image source={{ uri: item.image }} style={styles.catImage} />
-      <Text style={styles.catName}>{item.name}</Text>
+      <View style={[styles.catImageWrap, { backgroundColor: item.color }]}>
+        <Image source={{ uri: item.image }} style={styles.catImage} />
+      </View>
+      <Text style={styles.catName} numberOfLines={2}>{item.name}</Text>
       <Text style={styles.catCount}>{item.productCount} items</Text>
     </TouchableOpacity>
   );
@@ -51,36 +53,39 @@ export default function SeeAllScreen() {
     return (
       <TouchableOpacity
         style={styles.productCard}
+        activeOpacity={0.8}
         onPress={() => router.push({ pathname: '/product-detail', params: { id: item.id } })}
       >
         <View style={styles.productImageWrap}>
-          <Image source={{ uri: item.image }} style={styles.productImage} />
+          <Image source={{ uri: item.image }} style={styles.productImage} resizeMode="cover" />
           {item.discount && (
             <View style={styles.discountBadge}>
               <Text style={styles.discountText}>{item.discount}</Text>
             </View>
           )}
-        </View>
-        <Text style={styles.productName} numberOfLines={1}>{item.name}</Text>
-        <Text style={styles.productUnit}>{item.unit}</Text>
-        <View style={styles.productBottom}>
-          <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
           {qty === 0 ? (
             <TouchableOpacity style={styles.addBtn} onPress={() => addToCart(item)}>
-              <Icon name="plus" size={16} color="#FFF" />
+              <Text style={styles.addBtnText}>ADD</Text>
             </TouchableOpacity>
           ) : (
             <View style={styles.qtyControl}>
-              <TouchableOpacity onPress={() => updateQuantity(item.id, qty - 1)}>
-                <Icon name="minus" size={12} color={COLORS.primary} />
+              <TouchableOpacity onPress={() => updateQuantity(item.id, qty - 1)} style={styles.qtyBtn}>
+                <Icon name="minus" size={14} color="#FFF" />
               </TouchableOpacity>
               <Text style={styles.qtyText}>{qty}</Text>
-              <TouchableOpacity onPress={() => addToCart(item)}>
-                <Icon name="plus" size={12} color={COLORS.primary} />
+              <TouchableOpacity onPress={() => addToCart(item)} style={styles.qtyBtn}>
+                <Icon name="plus" size={14} color="#FFF" />
               </TouchableOpacity>
             </View>
           )}
         </View>
+        <View style={styles.deliveryRow}>
+          <Icon name="clock-outline" size={10} color={COLORS.text.muted} />
+          <Text style={styles.deliveryTime}>10 MINS</Text>
+        </View>
+        <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
+        <Text style={styles.productUnit}>{item.unit}</Text>
+        <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
       </TouchableOpacity>
     );
   };
@@ -137,21 +142,26 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, flex: 1 },
   count: { fontSize: 13, color: COLORS.text.muted },
   list: { padding: SPACING.base },
-  row: { gap: 12 },
+  row: { gap: 10 },
 
   // Category
   catCard: {
     flex: 1, borderRadius: RADIUS.lg, padding: SPACING.base,
-    alignItems: 'center', marginBottom: 12,
+    alignItems: 'center', marginBottom: 12, backgroundColor: '#FFF',
+    borderWidth: 1, borderColor: COLORS.border,
   },
-  catImage: { width: 48, height: 48, borderRadius: 24, marginBottom: 8 },
-  catName: { fontSize: 13, fontWeight: '700', color: COLORS.text.primary, textAlign: 'center' },
-  catCount: { fontSize: 11, color: COLORS.text.muted, marginTop: 2 },
+  catImageWrap: {
+    width: 52, height: 52, borderRadius: RADIUS.lg,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 8,
+  },
+  catImage: { width: 36, height: 36, borderRadius: 18 },
+  catName: { fontSize: 12, fontWeight: '700', color: COLORS.text.primary, textAlign: 'center' },
+  catCount: { fontSize: 10, color: COLORS.text.muted, marginTop: 2 },
 
   // Store
   storeCard: {
     flexDirection: 'row', backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.md, marginBottom: 12, ...SHADOW.sm,
+    padding: SPACING.md, marginBottom: 12,
     borderWidth: 1, borderColor: COLORS.border,
   },
   storeImage: { width: 70, height: 70, borderRadius: RADIUS.md },
@@ -163,32 +173,38 @@ const styles = StyleSheet.create({
   storeDot: { color: COLORS.text.muted },
   storeTime: { fontSize: 12, color: COLORS.text.muted },
 
-  // Product
+  // Product (Blinkit-style)
   productCard: {
-    flex: 1, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.md, marginBottom: 12, ...SHADOW.sm,
-    borderWidth: 1, borderColor: COLORS.border,
+    flex: 1, backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    marginBottom: 12, borderWidth: 1, borderColor: COLORS.border,
+    overflow: 'hidden',
   },
-  productImageWrap: { position: 'relative', marginBottom: 8 },
-  productImage: { width: '100%', height: 100, borderRadius: RADIUS.md },
+  productImageWrap: { position: 'relative' },
+  productImage: { width: '100%', height: 110, backgroundColor: '#F7F7F7' },
   discountBadge: {
-    position: 'absolute', top: 0, right: 0,
-    backgroundColor: COLORS.accent, borderRadius: RADIUS.sm,
+    position: 'absolute', top: 6, left: 6,
+    backgroundColor: '#536DFE', borderRadius: 4,
     paddingHorizontal: 5, paddingVertical: 2,
   },
   discountText: { fontSize: 8, color: '#FFF', fontWeight: '700' },
-  productName: { fontSize: 13, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },
-  productUnit: { fontSize: 11, color: COLORS.text.muted, marginBottom: 8 },
-  productBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  productPrice: { fontSize: 15, fontWeight: '800', color: COLORS.primary },
   addBtn: {
-    width: 28, height: 28, borderRadius: RADIUS.full,
-    backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center',
+    position: 'absolute', bottom: -14, right: 8,
+    borderWidth: 1.5, borderColor: COLORS.primary,
+    borderRadius: RADIUS.sm, backgroundColor: '#FFF',
+    paddingHorizontal: 14, paddingVertical: 4, ...SHADOW.sm,
   },
+  addBtnText: { fontSize: 12, fontWeight: '800', color: COLORS.primary },
   qtyControl: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.full,
-    paddingHorizontal: 6, paddingVertical: 2,
+    position: 'absolute', bottom: -14, right: 8,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.sm,
+    paddingHorizontal: 4, paddingVertical: 2, ...SHADOW.sm,
   },
-  qtyText: { fontSize: 12, fontWeight: '700', color: COLORS.primary, minWidth: 14, textAlign: 'center' },
+  qtyBtn: { padding: 4 },
+  qtyText: { fontSize: 13, fontWeight: '700', color: '#FFF', minWidth: 18, textAlign: 'center' },
+  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 10, marginTop: 18 },
+  deliveryTime: { fontSize: 9, fontWeight: '700', color: COLORS.text.muted },
+  productName: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary, paddingHorizontal: 10, marginTop: 2, lineHeight: 16 },
+  productUnit: { fontSize: 11, color: COLORS.text.muted, paddingHorizontal: 10, marginTop: 1 },
+  productPrice: { fontSize: 14, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 10, paddingBottom: 10, marginTop: 2 },
 });
