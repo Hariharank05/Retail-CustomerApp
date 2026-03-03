@@ -2,7 +2,7 @@
 import React, { useCallback, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  StatusBar,
+  StatusBar, Image,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
@@ -12,6 +12,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Order } from '@/types';
 import { loadOrders } from '@/src/utils/localJsonStorage';
+import productsData from '@/data/products.json';
+
+const PRODUCT_IMAGES: Record<string, string> = {};
+for (const p of productsData) {
+  PRODUCT_IMAGES[p.id] = p.image;
+}
 
 const STATUS_COLORS: Record<string, string> = {
   placed: '#FF6F00',
@@ -96,9 +102,14 @@ export default function OrdersScreen() {
                 </View>
                 <View style={styles.orderMid}>
                   <View style={styles.orderItems}>
-                    {order.items.slice(0, 3).map(item => (
-                      <Text key={item.id} style={styles.itemEmoji}>{item.emoji}</Text>
-                    ))}
+                    {order.items.slice(0, 3).map(item => {
+                      const img = item.image || PRODUCT_IMAGES[item.id];
+                      return img ? (
+                        <Image key={item.id} source={{ uri: img }} style={styles.itemThumb} />
+                      ) : (
+                        <Text key={item.id} style={styles.itemEmoji}>{item.emoji}</Text>
+                      );
+                    })}
                     {order.items.length > 3 && (
                       <View style={styles.moreItems}>
                         <Text style={styles.moreText}>+{order.items.length - 3}</Text>
@@ -144,6 +155,7 @@ const styles = StyleSheet.create({
   orderMid: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   orderItems: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   itemEmoji: { fontSize: 24 },
+  itemThumb: { width: 32, height: 32, borderRadius: 6, backgroundColor: '#F7F7F7' },
   moreItems: {
     width: 28, height: 28, borderRadius: 14, backgroundColor: COLORS.background,
     justifyContent: 'center', alignItems: 'center',

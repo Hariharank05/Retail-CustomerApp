@@ -89,9 +89,13 @@ export default function CartScreen() {
           <Text style={styles.suggestTitle}>You might also like</Text>
           <Text style={styles.suggestSub}>Based on your cart items</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {[{ name: 'Butter', emoji: '\ud83e\uddc8', price: 50 }, { name: 'Jam', emoji: '\ud83c\udf53', price: 80 }, { name: 'Eggs', emoji: '\ud83e\udd5a', price: 90 }].map(p => (
+            {[
+              { name: 'Butter', image: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=400&q=80', price: 50 },
+              { name: 'Jam', image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80', price: 80 },
+              { name: 'Eggs', image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=400&q=80', price: 90 },
+            ].map(p => (
               <TouchableOpacity key={p.name} style={styles.suggestCard}>
-                <Text style={{ fontSize: 28 }}>{p.emoji}</Text>
+                <Image source={{ uri: p.image }} style={styles.suggestImage} />
                 <Text style={styles.suggestName}>{p.name}</Text>
                 <Text style={styles.suggestPrice}>{'\u20B9'}{p.price}</Text>
                 <TouchableOpacity style={styles.suggestAddBtn}>
@@ -222,7 +226,8 @@ const styles = StyleSheet.create({
   suggestBox: { marginHorizontal: SPACING.base, marginTop: SPACING.base, borderRadius: RADIUS.xl, padding: SPACING.base, backgroundColor: '#FFF', ...SHADOW.sm },
   suggestTitle: { fontSize: 15, fontWeight: '800', color: COLORS.text.primary, marginBottom: 2 },
   suggestSub: { fontSize: 12, color: COLORS.text.secondary, marginBottom: 12 },
-  suggestCard: { backgroundColor: '#F7F7F7', borderRadius: RADIUS.md, padding: 10, marginRight: 10, alignItems: 'center', width: 90, borderWidth: 1, borderColor: COLORS.border },
+  suggestCard: { backgroundColor: '#F7F7F7', borderRadius: RADIUS.md, padding: 10, marginRight: 10, alignItems: 'center', width: 90, borderWidth: 1, borderColor: COLORS.border, overflow: 'hidden' },
+  suggestImage: { width: 48, height: 48, borderRadius: RADIUS.sm },
   suggestName: { fontSize: 11, fontWeight: '600', color: COLORS.text.primary, marginTop: 4 },
   suggestPrice: { fontSize: 12, fontWeight: '700', color: COLORS.text.primary },
   suggestAddBtn: { marginTop: 6, borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 2 },

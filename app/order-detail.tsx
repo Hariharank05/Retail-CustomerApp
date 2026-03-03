@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  StatusBar,
+  StatusBar, Image,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -10,6 +10,12 @@ import { COLORS, SPACING, RADIUS } from '@/src/utils/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Order } from '@/types';
 import { loadOrders } from '@/src/utils/localJsonStorage';
+import productsData from '@/data/products.json';
+
+const PRODUCT_IMAGES: Record<string, string> = {};
+for (const p of productsData) {
+  PRODUCT_IMAGES[p.id] = p.image;
+}
 
 const STATUS_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
   delivered: { color: COLORS.primary, bg: '#EAF7EB', icon: 'check-circle' },
@@ -103,16 +109,23 @@ export default function OrderDetailScreen() {
         {/* Items */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Items ({order.items.length})</Text>
-          {order.items.map((item, idx) => (
+          {order.items.map((item, idx) => {
+            const img = item.image || PRODUCT_IMAGES[item.id];
+            return (
             <View key={idx} style={styles.itemRow}>
-              <Text style={styles.itemEmoji}>{item.emoji}</Text>
+              {img ? (
+                <Image source={{ uri: img }} style={styles.itemImage} />
+              ) : (
+                <Text style={styles.itemEmoji}>{item.emoji}</Text>
+              )}
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName}>{item.name}</Text>
                 <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
               </View>
               <Text style={styles.itemPrice}>{'\u20B9'}{item.price * item.quantity}</Text>
             </View>
-          ))}
+            );
+          })}
         </View>
 
         {/* Delivery Address */}
@@ -255,6 +268,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: COLORS.border,
   },
   itemEmoji: { fontSize: 24, marginRight: 10 },
+  itemImage: { width: 36, height: 36, borderRadius: 6, marginRight: 10, backgroundColor: '#F7F7F7' },
   itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
   itemUnit: { fontSize: 12, color: COLORS.text.muted },
   itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },

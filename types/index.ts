@@ -89,6 +89,7 @@ export interface OrderItem {
   id: string;
   name: string;
   emoji: string;
+  image?: string;
   price: number;
   quantity: number;
   unit: string;

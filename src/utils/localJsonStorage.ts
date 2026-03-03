@@ -186,6 +186,7 @@ export async function createAndStoreOrder(input: {
       id: item.id,
       name: item.name,
       emoji: item.emoji,
+      image: item.image,
       price: item.price,
       quantity: item.quantity,
       unit: item.unit,

@@ -20,6 +20,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import categoriesData from '@/data/categories.json';
 import productsData from '@/data/products.json';
+import AnimatedSearchPlaceholder from '@/src/components/AnimatedSearchPlaceholder';
+import OfferBanners from '@/src/components/OfferBanners';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const CAT_ITEM_SIZE = (SCREEN_WIDTH - SPACING.base * 2 - 12 * 3) / 4;
@@ -108,14 +110,14 @@ export default function HomeScreen() {
               activeOpacity={0.9}
             >
               <Icon name="magnify" size={20} color={COLORS.text.muted} />
-              <Text style={styles.searchPlaceholder}>Search "milk, bread, eggs"</Text>
+              <AnimatedSearchPlaceholder />
               <Icon name="microphone" size={20} color={COLORS.text.muted} />
             </TouchableOpacity>
           </SafeAreaView>
         </LinearGradient>
 
         {/* Promo Banner */}
-        <View style={styles.promoBanner}>
+        {/* <View style={styles.promoBanner}>
           <View style={styles.promoContent}>
             <Text style={styles.promoTag}>FRESH DEALS</Text>
             <Text style={styles.promoTitle}>Save 15-25% vs other apps</Text>
@@ -124,7 +126,10 @@ export default function HomeScreen() {
           <View style={styles.promoRight}>
             <Text style={{ fontSize: 48 }}>{'\ud83d\udcb0'}</Text>
           </View>
-        </View>
+        </View> */}
+
+        {/* Animated Offer Banners */}
+        <OfferBanners />
 
         {/* Categories Grid (4-column like Blinkit) */}
         <View style={styles.section}>
@@ -231,7 +236,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 12,
     ...SHADOW.sm,
   },
-  searchPlaceholder: { color: COLORS.text.muted, fontSize: 14, flex: 1 },
 
   promoBanner: {
     marginHorizontal: SPACING.base, marginTop: SPACING.base,

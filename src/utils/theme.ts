@@ -16,6 +16,8 @@ export const COLORS = {
   header: '#F8CB46',
   headerTeal: '#C5E1D4',
   headerText: '#1F1F1F',
+  blinkitGreen: '#1C8C10',
+  lightGrayBg: '#F5F7F9',
   text: {
     primary: '#1A1A1A',
     secondary: '#555555',

@@ -1,0 +1,58 @@
+[
+    {
+        "id": "new_year",
+        "name": "New Year",
+        "month": 0,
+        "day": 1,
+        "title": "Happy New Year 2026! 🎆",
+        "subtitle": "Flat 25% off on Party Snacks & Drinks",
+        "emoji": "🥳",
+        "gradientColors": [
+            "#1A237E",
+            "#3949AB"
+        ],
+        "tagColor": "#FFD600"
+    },
+    {
+        "id": "pongal",
+        "name": "Pongal Special",
+        "month": 0,
+        "day": 14,
+        "title": "Pongal Mega Savings! 🌾",
+        "subtitle": "Best prices on Jaggery, Rice & Turmeric",
+        "emoji": "🍯",
+        "gradientColors": [
+            "#FFF3E0",
+            "#FFE0B2"
+        ],
+        "tagColor": "#E65100"
+    },
+    {
+        "id": "republic_day",
+        "name": "Republic Day",
+        "month": 0,
+        "day": 26,
+        "title": "Republic Day Sale 🇮🇳",
+        "subtitle": "Celebrating with Tri-color Combos!",
+        "emoji": "🎖️",
+        "gradientColors": [
+            "#E8F5E9",
+            "#FFFFFF"
+        ],
+        "tagColor": "#FF9800"
+    },
+    {
+        "id": "valentines",
+        "name": "Valentine's Week",
+        "month": 1,
+        "day": 14,
+        "title": "Love is in the Air ❤️",
+        "subtitle": "Chocolates, Flowers & Gifts for your loved ones",
+        "emoji": "💝",
+        "gradientColors": [
+            "#FFEBEE",
+            "#FFCDD2"
+        ],
+        "tagColor": "#C62828"
+    }
+]
