@@ -2,14 +2,16 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, Image, SafeAreaView, StatusBar, Alert,
+  TextInput, Image, StatusBar, Alert,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { COLORS, SPACING, RADIUS } from '@/src/utils/theme';
+import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { createAndStoreOrder } from '@/src/utils/localJsonStorage';
 
 export default function CheckoutScreen() {
   const router = useRouter();
@@ -34,11 +36,22 @@ export default function CheckoutScreen() {
     setCouponMsg(result.message);
   };
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (!selectedSlot) {
       Alert.alert('Select Delivery Slot', 'Please choose a delivery time slot.');
       return;
     }
+
+    await createAndStoreOrder({
+      items: cartItems,
+      subtotal,
+      deliveryFee,
+      discount,
+      couponCode,
+      selectedSlot,
+      address: user?.address,
+    });
+
     Alert.alert(
       'Order Placed!',
       `Your order of ${getItemCount()} items totaling \u20B9${total} has been placed successfully!`,
@@ -54,7 +67,7 @@ export default function CheckoutScreen() {
 
   if (cartItems.length === 0) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.back}>
             <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -73,8 +86,8 @@ export default function CheckoutScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.back}>
           <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -269,7 +282,8 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingTop: 44,
+    ...SHADOW.sm,
   },
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
@@ -362,7 +376,7 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#FFF', padding: SPACING.base,
-    borderTopWidth: 1, borderTopColor: COLORS.border,
+    ...SHADOW.md,
   },
   footerInfo: { marginRight: SPACING.base },
   footerTotal: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary },

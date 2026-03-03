@@ -2,13 +2,14 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  SafeAreaView, StatusBar, Alert,
+  StatusBar, Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import subscriptionsData from '@/data/subscriptions.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const FREQ_LABELS: Record<string, string> = {
   daily: 'Every day',
@@ -102,8 +103,8 @@ export default function SubscriptionScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.back}>
           <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingTop: 44, ...SHADOW.sm,
   },
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
@@ -162,7 +163,6 @@ const styles = StyleSheet.create({
   subCard: {
     backgroundColor: '#FFF', borderRadius: RADIUS.lg,
     padding: SPACING.base, marginBottom: 12, ...SHADOW.sm,
-    borderWidth: 1, borderColor: COLORS.border,
   },
   subCardPaused: { opacity: 0.7 },
   subHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

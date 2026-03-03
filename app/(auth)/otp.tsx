@@ -1,17 +1,19 @@
 // app/(auth)/otp.tsx - OTP Verification Screen
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  View, Text, StyleSheet, TextInput, TouchableOpacity, SafeAreaView,
+  View, Text, StyleSheet, TextInput, TouchableOpacity, StatusBar,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, RADIUS, SPACING } from '@/src/utils/theme';
 import { useAuth } from '@/context/AuthContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function OTPScreen() {
   const router = useRouter();
-  const { phone } = useLocalSearchParams<{ phone: string }>();
-  const { login } = useAuth();
+  const { phone, name, address } = useLocalSearchParams<{ phone: string; name?: string; address?: string }>();
+  const { login, loginByPhone } = useAuth();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(30);
   const [error, setError] = useState('');
@@ -32,14 +34,19 @@ export default function OTPScreen() {
     if (val && index < 5) inputs.current[index + 1]?.focus();
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const code = otp.join('');
     if (code === '123456') {
-      login({
+      const normalizedPhone = phone || '9876543210';
+      const existingUser = await loginByPhone(normalizedPhone);
+      if (existingUser) return;
+
+      await login({
         id: Date.now().toString(),
-        name: 'Customer',
-        phone: phone || '9876543210',
+        name: name?.trim() || 'Customer',
+        phone: normalizedPhone,
         role: 'customer',
+        address: address?.trim() || undefined,
       });
     } else {
       setError('Invalid OTP. Use 123456 for demo.');
@@ -49,15 +56,20 @@ export default function OTPScreen() {
   const fullOtp = otp.join('');
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-        <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
-      </TouchableOpacity>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.heroSection}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.back}>
+          <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
+        </TouchableOpacity>
+        <View style={styles.heroContent}>
+          <Text style={styles.icon}>{'\ud83d\udcf1'}</Text>
+          <Text style={styles.title}>Verify OTP</Text>
+          <Text style={styles.sub}>Enter the 6-digit code sent to +91 {phone}</Text>
+        </View>
+      </LinearGradient>
 
       <View style={styles.container}>
-        <Text style={styles.icon}>{'\ud83d\udcf1'}</Text>
-        <Text style={styles.title}>Verify OTP</Text>
-        <Text style={styles.sub}>Enter the 6-digit code sent to +91 {phone}</Text>
 
         <View style={styles.otpRow}>
           {otp.map((val, i) => (
@@ -100,20 +112,24 @@ export default function OTPScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FFF' },
-  back: { padding: SPACING.base },
+  safe: { flex: 1, backgroundColor: COLORS.background },
+  heroSection: { paddingBottom: 24 },
+  back: { paddingHorizontal: SPACING.base, paddingTop: 44, paddingBottom: SPACING.sm },
+  heroContent: { alignItems: 'center', paddingHorizontal: 24 },
   container: { flex: 1, paddingHorizontal: 24, paddingTop: 24, alignItems: 'center' },
-  icon: { fontSize: 60, marginBottom: 20 },
-  title: { fontSize: 26, fontWeight: '800', color: COLORS.text.primary, marginBottom: 10 },
-  sub: { fontSize: 14, color: COLORS.text.secondary, textAlign: 'center', marginBottom: 36 },
+  icon: { fontSize: 60, marginBottom: 12 },
+  title: { fontSize: 26, fontWeight: '800', color: COLORS.text.primary, marginBottom: 8 },
+  sub: { fontSize: 14, color: COLORS.text.secondary, textAlign: 'center' },
   otpRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   otpBox: {
-    width: 48, height: 56, borderRadius: RADIUS.md,
-    borderWidth: 1.5, borderColor: COLORS.border,
+    width: 48, height: 56, borderRadius: RADIUS.lg,
+    backgroundColor: '#FFF',
     textAlign: 'center', fontSize: 22, fontWeight: '700',
     color: COLORS.text.primary,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08, shadowRadius: 3, elevation: 2,
   },
-  otpBoxFilled: { borderColor: COLORS.primary, backgroundColor: COLORS.primary + '10' },
+  otpBoxFilled: { borderWidth: 1.5, borderColor: COLORS.primary, backgroundColor: COLORS.primary + '10' },
   hint: { fontSize: 12, color: COLORS.text.muted, marginBottom: 8 },
   error: { fontSize: 12, color: COLORS.status.error, marginBottom: 16 },
   btn: { width: '100%', borderRadius: RADIUS.full, backgroundColor: COLORS.primary, paddingVertical: 15, alignItems: 'center', marginBottom: 16 },

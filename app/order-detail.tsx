@@ -1,13 +1,15 @@
 // app/order-detail.tsx - Order Detail Screen (Blinkit-style)
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, StatusBar,
+  StatusBar,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS } from '@/src/utils/theme';
-import ordersData from '@/data/orders.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { Order } from '@/types';
+import { loadOrders } from '@/src/utils/localJsonStorage';
 
 const STATUS_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
   delivered: { color: COLORS.primary, bg: '#EAF7EB', icon: 'check-circle' },
@@ -20,12 +22,24 @@ const STATUS_CONFIG: Record<string, { color: string; bg: string; icon: string }>
 export default function OrderDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const [order, setOrder] = useState<Order | null>(null);
 
-  const order = ordersData.find(o => o.id === id);
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchOrder = async () => {
+      const orders = await loadOrders();
+      const found = orders.find(o => o.id === id) ?? null;
+      if (mounted) setOrder(found);
+    };
+
+    fetchOrder();
+    return () => { mounted = false; };
+  }, [id]);
 
   if (!order) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.back}>
             <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -37,14 +51,15 @@ export default function OrderDetailScreen() {
   }
 
   const statusConf = STATUS_CONFIG[order.status] || STATUS_CONFIG.confirmed;
+  const timeline = order.timeline || [];
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
     return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.back}>
@@ -136,11 +151,11 @@ export default function OrderDetailScreen() {
         {/* Order Timeline */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Order Timeline</Text>
-          {order.timeline.map((step, idx) => (
+          {timeline.map((step, idx) => (
             <View key={idx} style={styles.timelineRow}>
               <View style={styles.timelineLeft}>
                 <View style={[styles.timelineDot, step.completed && styles.timelineDotDone]} />
-                {idx < order.timeline.length - 1 && (
+                {idx < timeline.length - 1 && (
                   <View style={[styles.timelineLine, step.completed && styles.timelineLineDone]} />
                 )}
               </View>
@@ -204,7 +219,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingTop: 44,
   },
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },

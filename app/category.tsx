@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  Image, SafeAreaView, StatusBar, ScrollView, Dimensions,
+  Image, StatusBar, ScrollView, useWindowDimensions,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -10,16 +10,16 @@ import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import productsData from '@/data/products.json';
 import categoriesData from '@/data/categories.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-const SIDEBAR_WIDTH = 76;
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const GRID_WIDTH = SCREEN_WIDTH - SIDEBAR_WIDTH;
-const CARD_WIDTH = (GRID_WIDTH - SPACING.md * 2 - 10) / 2;
+const SIDEBAR_WIDTH = 64;
 
 export default function CategoryScreen() {
   const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
   const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
   const { addToCart, cartItems, updateQuantity } = useCart();
+  const cardWidth = (screenWidth - SIDEBAR_WIDTH - SPACING.md * 2 - 10) / 2;
 
   const [activeCategory, setActiveCategory] = useState(name || categoriesData[0]?.name);
 
@@ -31,7 +31,7 @@ export default function CategoryScreen() {
 
     return (
       <TouchableOpacity
-        style={styles.productCard}
+        style={[styles.productCard, { width: cardWidth }]}
         activeOpacity={0.8}
         onPress={() => router.push({ pathname: '/product-detail', params: { id: item.id } })}
       >
@@ -58,20 +58,28 @@ export default function CategoryScreen() {
             </View>
           )}
         </View>
-        <View style={styles.deliveryRow}>
-          <Icon name="clock-outline" size={10} color={COLORS.text.muted} />
-          <Text style={styles.deliveryTime}>10 MINS</Text>
-        </View>
         <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
         <Text style={styles.productUnit}>{item.unit}</Text>
+        <View style={styles.ratingRow}>
+          <Icon name="star" size={11} color="#F5A623" />
+          <Text style={styles.ratingText}>
+            {(item.rating ?? 0).toFixed(1)} ({item.reviewCount ?? 0})
+          </Text>
+        </View>
+        {item.discount ? (
+          <View style={styles.offerRow}>
+            <Icon name="tag-outline" size={10} color={COLORS.primary} />
+            <Text style={styles.offerText}>{item.discount}</Text>
+          </View>
+        ) : null}
         <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
       </TouchableOpacity>
     );
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.back}>
           <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -135,7 +143,8 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingTop: 44,
+    borderBottomWidth: 0.5, borderBottomColor: '#E0E0E0',
   },
   back: { marginRight: SPACING.md },
   title: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, flex: 1 },
@@ -144,7 +153,10 @@ const styles = StyleSheet.create({
 
   // Sidebar
   sidebar: {
-    width: SIDEBAR_WIDTH, backgroundColor: '#FFF',
+    width: SIDEBAR_WIDTH,
+    minWidth: SIDEBAR_WIDTH,
+    maxWidth: SIDEBAR_WIDTH,
+    backgroundColor: '#FFF',
     borderRightWidth: 1, borderRightColor: COLORS.border,
   },
   sidebarItem: {
@@ -171,9 +183,10 @@ const styles = StyleSheet.create({
 
   // Product Card (Blinkit-style)
   productCard: {
-    width: CARD_WIDTH, backgroundColor: '#FFF', borderRadius: RADIUS.md,
-    borderWidth: 1, borderColor: COLORS.border, marginBottom: 12,
+    backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    marginBottom: 12,
     overflow: 'hidden',
+    ...SHADOW.sm,
   },
   imageWrap: { position: 'relative' },
   productImage: { width: '100%', height: 100, backgroundColor: '#F7F7F7' },
@@ -199,11 +212,13 @@ const styles = StyleSheet.create({
   },
   qtyBtn: { padding: 3 },
   qtyText: { fontSize: 12, fontWeight: '700', color: '#FFF', minWidth: 16, textAlign: 'center' },
-  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, marginTop: 18 },
-  deliveryTime: { fontSize: 8, fontWeight: '700', color: COLORS.text.muted },
-  productName: { fontSize: 11, fontWeight: '600', color: COLORS.text.primary, paddingHorizontal: 8, marginTop: 2, lineHeight: 14 },
+  productName: { fontSize: 11, fontWeight: '600', color: COLORS.text.primary, paddingHorizontal: 8, marginTop: 18, lineHeight: 14 },
   productUnit: { fontSize: 10, color: COLORS.text.muted, paddingHorizontal: 8, marginTop: 1 },
-  productPrice: { fontSize: 13, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 8, paddingBottom: 10, marginTop: 2 },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, marginTop: 3 },
+  ratingText: { fontSize: 9, color: COLORS.text.secondary, fontWeight: '600' },
+  offerRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, marginTop: 3 },
+  offerText: { fontSize: 9, color: COLORS.primary, fontWeight: '700' },
+  productPrice: { fontSize: 13, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 8, paddingBottom: 10, marginTop: 4 },
 
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
   emptyTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginTop: 12 },

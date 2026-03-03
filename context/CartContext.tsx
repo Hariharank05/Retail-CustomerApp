@@ -1,7 +1,8 @@
 // context/CartContext.tsx
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import type { Product, CartItem } from '@/types';
 import couponsData from '@/data/coupons.json';
+import { loadCartState, saveCartState } from '@/src/utils/localJsonStorage';
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -44,6 +45,31 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState('');
   const [discount, setDiscount] = useState(0);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    const hydrateCart = async () => {
+      const state = await loadCartState();
+      setCartItems(state.cartItems);
+      setSelectedSlot(state.selectedSlot);
+      setCouponCode(state.couponCode);
+      setDiscount(state.discount);
+      hydratedRef.current = true;
+    };
+
+    hydrateCart();
+  }, []);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+
+    saveCartState({
+      cartItems,
+      selectedSlot,
+      couponCode,
+      discount,
+    });
+  }, [cartItems, selectedSlot, couponCode, discount]);
 
   const addToCart = useCallback((product: Product, qty = 1) => {
     setCartItems(prev => {

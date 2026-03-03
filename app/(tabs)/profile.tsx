@@ -2,13 +2,14 @@
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, StatusBar,
+  StatusBar,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useAuth } from '@/context/AuthContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const MENU_ITEMS = [
   { icon: 'map-marker-outline', label: 'My Addresses', color: '#1B5E20', route: null },
@@ -25,13 +26,13 @@ export default function ProfileScreen() {
   const { user, logout } = useAuth();
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View style={styles.header}>
+        <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
           <Text style={styles.headerTitle}>Profile</Text>
-        </View>
+        </LinearGradient>
 
         {/* User Card */}
         <View style={styles.userCard}>
@@ -104,14 +105,14 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   header: {
-    backgroundColor: '#FFF', paddingHorizontal: SPACING.base,
-    paddingVertical: SPACING.base, borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingHorizontal: SPACING.base,
+    paddingVertical: SPACING.base, paddingTop: 44,
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary },
   userCard: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#FFF', margin: SPACING.base, borderRadius: RADIUS.lg,
-    padding: SPACING.base, ...SHADOW.sm, borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: '#FFF', margin: SPACING.base, borderRadius: RADIUS.xl,
+    padding: SPACING.base, ...SHADOW.sm,
   },
   avatarCircle: {
     width: 56, height: 56, borderRadius: 28,
@@ -125,8 +126,8 @@ const styles = StyleSheet.create({
   editBtn: { padding: 8, borderWidth: 1.5, borderColor: COLORS.border, borderRadius: RADIUS.full },
   statsRow: {
     flexDirection: 'row', backgroundColor: '#FFF', marginHorizontal: SPACING.base,
-    borderRadius: RADIUS.lg, padding: SPACING.base, ...SHADOW.sm,
-    borderWidth: 1, borderColor: COLORS.border, marginBottom: SPACING.base,
+    borderRadius: RADIUS.xl, padding: SPACING.base, ...SHADOW.sm,
+    marginBottom: SPACING.base,
   },
   statItem: { flex: 1, alignItems: 'center' },
   statValue: { fontSize: 18, fontWeight: '800', color: COLORS.primary, marginBottom: 2 },
@@ -134,7 +135,7 @@ const styles = StyleSheet.create({
   statDivider: { width: 1, backgroundColor: COLORS.divider },
   menuCard: {
     backgroundColor: '#FFF', marginHorizontal: SPACING.base,
-    borderRadius: RADIUS.lg, ...SHADOW.sm, borderWidth: 1, borderColor: COLORS.border,
+    borderRadius: RADIUS.xl, ...SHADOW.sm, marginBottom: SPACING.base,
   },
   menuItem: {
     flexDirection: 'row', alignItems: 'center',
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     marginHorizontal: SPACING.base, marginTop: SPACING.xl,
     backgroundColor: '#FFF', borderRadius: RADIUS.lg, paddingVertical: 14,
-    borderWidth: 1.5, borderColor: COLORS.status.error + '30',
+    borderWidth: 1.5, borderColor: '#FFCDD2',
   },
   logoutText: { fontSize: 15, fontWeight: '700', color: COLORS.status.error },
   version: { textAlign: 'center', fontSize: 12, color: COLORS.text.muted, marginTop: SPACING.base },

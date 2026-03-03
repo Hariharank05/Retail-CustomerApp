@@ -2,14 +2,15 @@
 import React, { useState, useRef } from 'react';
 import {
   View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity,
-  Image, SafeAreaView, StatusBar, ScrollView,
+  Image, StatusBar, ScrollView,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { COLORS, SPACING, RADIUS } from '@/src/utils/theme';
+import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import productsData from '@/data/products.json';
 import categoriesData from '@/data/categories.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const RECENT_SEARCHES = ['Tomato', 'Milk', 'Rice', 'Banana'];
 
@@ -58,8 +59,8 @@ export default function SearchScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       {/* Search Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.back}>
@@ -144,7 +145,8 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     paddingHorizontal: SPACING.base, paddingVertical: SPACING.sm,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingTop: 44,
+    borderBottomWidth: 0.5, borderBottomColor: '#E0E0E0',
   },
   back: { marginRight: SPACING.sm },
   searchBar: {
@@ -186,7 +188,7 @@ const styles = StyleSheet.create({
   productRow: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: 8,
-    borderWidth: 1, borderColor: COLORS.border,
+    ...SHADOW.sm,
   },
   productImage: { width: 56, height: 56, borderRadius: RADIUS.md },
   productInfo: { flex: 1, marginLeft: 12 },

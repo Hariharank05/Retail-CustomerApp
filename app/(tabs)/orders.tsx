@@ -1,13 +1,17 @@
 // app/(tabs)/orders.tsx - Order History Screen (Blinkit-style)
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, StatusBar,
+  StatusBar,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
-import ordersData from '@/data/orders.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { Order } from '@/types';
+import { loadOrders } from '@/src/utils/localJsonStorage';
 
 const STATUS_COLORS: Record<string, string> = {
   placed: '#FF6F00',
@@ -39,16 +43,31 @@ function formatDate(dateStr: string) {
 
 export default function OrdersScreen() {
   const router = useRouter();
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let mounted = true;
+
+      const fetchOrders = async () => {
+        const storedOrders = await loadOrders();
+        if (mounted) setOrders(storedOrders);
+      };
+
+      fetchOrders();
+      return () => { mounted = false; };
+    }, [])
+  );
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-      <View style={styles.header}>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
         <Text style={styles.headerTitle}>My Orders</Text>
-        <Text style={styles.headerSub}>{ordersData.length} orders</Text>
-      </View>
+        <Text style={styles.headerSub}>{orders.length} orders</Text>
+      </LinearGradient>
 
-      {ordersData.length === 0 ? (
+      {orders.length === 0 ? (
         <View style={styles.empty}>
           <Text style={{ fontSize: 72 }}>{'\ud83d\udce6'}</Text>
           <Text style={styles.emptyTitle}>No orders yet</Text>
@@ -56,7 +75,7 @@ export default function OrdersScreen() {
         </View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: SPACING.base }}>
-          {ordersData.map(order => {
+          {orders.map(order => {
             const statusColor = STATUS_COLORS[order.status] || COLORS.text.muted;
             const statusLabel = STATUS_LABELS[order.status] || order.status.toUpperCase();
             return (
@@ -105,8 +124,8 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   header: {
-    backgroundColor: '#FFF', paddingHorizontal: SPACING.base,
-    paddingVertical: SPACING.base, borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingHorizontal: SPACING.base,
+    paddingVertical: SPACING.base, paddingTop: 44,
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary },
   headerSub: { fontSize: 13, color: COLORS.text.muted },
@@ -114,8 +133,8 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary, marginTop: 16, marginBottom: 8 },
   emptySub: { fontSize: 14, color: COLORS.text.muted, textAlign: 'center' },
   orderCard: {
-    backgroundColor: '#FFF', borderRadius: RADIUS.lg, padding: SPACING.base,
-    marginBottom: 12, borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: '#FFF', borderRadius: RADIUS.xl, padding: SPACING.base,
+    marginBottom: 12, ...SHADOW.sm,
   },
   orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   orderId: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },

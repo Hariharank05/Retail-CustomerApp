@@ -2,13 +2,15 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, Image, SafeAreaView, StatusBar,
+  TextInput, Image, StatusBar,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -28,10 +30,10 @@ export default function CartScreen() {
 
   if (cartItems.length === 0) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.header}>
+      <SafeAreaView style={styles.safe} edges={['bottom']}>
+        <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
           <Text style={styles.headerTitle}>My Cart</Text>
-        </View>
+        </LinearGradient>
         <View style={styles.empty}>
           <Text style={{ fontSize: 72 }}>{'\ud83d\uded2'}</Text>
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
@@ -45,12 +47,12 @@ export default function CartScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-      <View style={styles.header}>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
         <Text style={styles.headerTitle}>My Cart</Text>
         <Text style={styles.headerSub}>{cartItems.length} items</Text>
-      </View>
+      </LinearGradient>
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Items */}
@@ -188,7 +190,7 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  header: { backgroundColor: '#FFF', paddingHorizontal: SPACING.base, paddingVertical: SPACING.base, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  header: { paddingHorizontal: SPACING.base, paddingVertical: SPACING.base, paddingTop: 44 },
   headerTitle: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary },
   headerSub: { fontSize: 13, color: COLORS.text.muted },
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
@@ -197,9 +199,10 @@ const styles = StyleSheet.create({
   shopBtn: {
     backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
     paddingVertical: 14, paddingHorizontal: 32,
+    ...SHADOW.sm,
   },
   shopBtnText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
-  card: { backgroundColor: '#FFF', marginHorizontal: SPACING.base, marginTop: SPACING.md, borderRadius: RADIUS.lg, padding: SPACING.base, borderWidth: 1, borderColor: COLORS.border },
+  card: { backgroundColor: '#FFF', marginHorizontal: SPACING.base, marginTop: SPACING.base, borderRadius: RADIUS.xl, padding: SPACING.base, ...SHADOW.sm },
   cartItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   itemImage: { width: 48, height: 48, borderRadius: RADIUS.md, marginRight: 12, backgroundColor: '#F7F7F7' },
   itemInfo: { flex: 1 },
@@ -216,7 +219,7 @@ const styles = StyleSheet.create({
   deleteBtn: { padding: 4 },
   divider: { height: 1, backgroundColor: COLORS.divider, marginVertical: 4 },
 
-  suggestBox: { marginHorizontal: SPACING.base, marginTop: SPACING.md, borderRadius: RADIUS.lg, padding: SPACING.base, backgroundColor: '#FFF', borderWidth: 1, borderColor: COLORS.border },
+  suggestBox: { marginHorizontal: SPACING.base, marginTop: SPACING.base, borderRadius: RADIUS.xl, padding: SPACING.base, backgroundColor: '#FFF', ...SHADOW.sm },
   suggestTitle: { fontSize: 15, fontWeight: '800', color: COLORS.text.primary, marginBottom: 2 },
   suggestSub: { fontSize: 12, color: COLORS.text.secondary, marginBottom: 12 },
   suggestCard: { backgroundColor: '#F7F7F7', borderRadius: RADIUS.md, padding: 10, marginRight: 10, alignItems: 'center', width: 90, borderWidth: 1, borderColor: COLORS.border },
@@ -248,7 +251,7 @@ const styles = StyleSheet.create({
   footer: {
     backgroundColor: '#FFF', flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderTopWidth: 1, borderTopColor: COLORS.border,
+    ...SHADOW.md,
   },
   footerTotal: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary },
   footerItems: { fontSize: 12, color: COLORS.text.muted },

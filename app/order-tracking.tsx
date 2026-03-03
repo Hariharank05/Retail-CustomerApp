@@ -2,13 +2,15 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  SafeAreaView, StatusBar, Animated,
+  StatusBar, Animated,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
-import ordersData from '@/data/orders.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { Order } from '@/types';
+import { loadOrders } from '@/src/utils/localJsonStorage';
 
 const STEPS = [
   { key: 'placed', label: 'Order Placed', icon: 'clipboard-check-outline' },
@@ -29,11 +31,22 @@ export default function OrderTrackingScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [pulseAnim] = useState(new Animated.Value(1));
+  const [order, setOrder] = useState<Order | null>(null);
 
-  const order = ordersData.find(o => o.id === id);
   const currentStep = order ? (STATUS_TO_STEP[order.status] ?? 0) : 0;
+  const timeline = order?.timeline || [];
 
   useEffect(() => {
+    let mounted = true;
+
+    const fetchOrder = async () => {
+      const orders = await loadOrders();
+      const found = orders.find(o => o.id === id) ?? null;
+      if (mounted) setOrder(found);
+    };
+
+    fetchOrder();
+
     const pulse = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, { toValue: 1.3, duration: 800, useNativeDriver: true }),
@@ -41,12 +54,15 @@ export default function OrderTrackingScreen() {
       ])
     );
     pulse.start();
-    return () => pulse.stop();
-  }, [pulseAnim]);
+    return () => {
+      mounted = false;
+      pulse.stop();
+    };
+  }, [id, pulseAnim]);
 
   if (!order) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.back}>
             <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -58,8 +74,8 @@ export default function OrderTrackingScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
       {/* Green Gradient Header */}
       <LinearGradient colors={COLORS.gradient.primary} style={styles.gradientHeader}>
@@ -109,11 +125,11 @@ export default function OrderTrackingScreen() {
                 <Text style={[styles.stepLabel, isDone && styles.stepLabelDone, isCurrent && styles.stepLabelCurrent]}>
                   {step.label}
                 </Text>
-                {order.timeline[idx] && order.timeline[idx].time !== '' && (
-                  <Text style={styles.stepTime}>{order.timeline[idx].time}</Text>
+                {timeline[idx] && timeline[idx].time !== '' && (
+                  <Text style={styles.stepTime}>{timeline[idx].time}</Text>
                 )}
-                {order.timeline[idx] && (
-                  <Text style={styles.stepDesc}>{order.timeline[idx].description}</Text>
+                {timeline[idx] && (
+                  <Text style={styles.stepDesc}>{timeline[idx].description}</Text>
                 )}
               </View>
             </View>
@@ -177,7 +193,7 @@ const styles = StyleSheet.create({
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
 
-  gradientHeader: { paddingTop: SPACING.md, paddingBottom: SPACING.xl },
+  gradientHeader: { paddingTop: 44, paddingBottom: SPACING.xl },
   headerRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.base },
   backWhite: { marginRight: SPACING.md },
   headerTitleWhite: { fontSize: 18, fontWeight: '800', color: '#FFF' },

@@ -2,12 +2,13 @@
 import React from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  Image, SafeAreaView, StatusBar,
+  Image, StatusBar,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import categoriesData from '@/data/categories.json';
 import productsData from '@/data/products.json';
 import storesData from '@/data/stores.json';
@@ -109,8 +110,8 @@ export default function SeeAllScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.back}>
           <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
     paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingTop: 44, ...SHADOW.sm,
   },
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, flex: 1 },
@@ -175,9 +176,9 @@ const styles = StyleSheet.create({
 
   // Product (Blinkit-style)
   productCard: {
-    flex: 1, backgroundColor: '#FFF', borderRadius: RADIUS.md,
-    marginBottom: 12, borderWidth: 1, borderColor: COLORS.border,
-    overflow: 'hidden',
+    flex: 1, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    marginBottom: 12,
+    overflow: 'hidden', ...SHADOW.sm,
   },
   productImageWrap: { position: 'relative' },
   productImage: { width: '100%', height: 110, backgroundColor: '#F7F7F7' },

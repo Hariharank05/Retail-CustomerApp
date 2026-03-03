@@ -2,13 +2,14 @@
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Image, SafeAreaView, StatusBar,
+  Image, StatusBar,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import productsData from '@/data/products.json';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProductDetailScreen() {
   const router = useRouter();
@@ -37,8 +38,8 @@ export default function ProductDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Image with overlay actions */}
         <View style={styles.imageContainer}>
@@ -167,8 +168,8 @@ const styles = StyleSheet.create({
   },
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
-  imageContainer: { position: 'relative', backgroundColor: '#FFF' },
-  productImage: { width: '100%', height: 300 },
+  imageContainer: { position: 'relative', backgroundColor: '#FFF', paddingTop: 0 },
+  productImage: { width: '100%', height: 320 },
   discountBadge: {
     position: 'absolute', top: 60, left: 12,
     backgroundColor: '#536DFE', borderRadius: 4,
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   },
   discountText: { fontSize: 12, color: '#FFF', fontWeight: '700' },
   imageOverlay: {
-    position: 'absolute', top: 10, left: 12, right: 12,
+    position: 'absolute', top: 44, left: 12, right: 12,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   overlayBtn: {
@@ -218,9 +219,9 @@ const styles = StyleSheet.create({
   relatedSection: { padding: SPACING.base },
   relatedTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, marginBottom: 12 },
   relatedCard: {
-    width: 120, backgroundColor: '#FFF', borderRadius: RADIUS.md,
+    width: 120, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
     padding: SPACING.sm, marginRight: 10,
-    borderWidth: 1, borderColor: COLORS.border,
+    ...SHADOW.sm,
   },
   relatedImage: { width: '100%', height: 80, borderRadius: RADIUS.md, marginBottom: 6 },
   relatedName: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary },
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: '#FFF', paddingHorizontal: SPACING.base, paddingVertical: SPACING.md,
-    borderTopWidth: 1, borderTopColor: COLORS.border,
+    ...SHADOW.md,
   },
   stickyPrice: { fontSize: 22, fontWeight: '800', color: COLORS.text.primary },
   stickyMrp: { fontSize: 12, color: COLORS.text.muted, textDecorationLine: 'line-through' },

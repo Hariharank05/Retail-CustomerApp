@@ -1,0 +1,210 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { CartItem, Order, OrderTimeline, Product, User } from '@/types';
+import ordersSeedData from '@/data/orders.json';
+import deliverySlotsData from '@/data/deliverySlots.json';
+import productsSeedData from '@/data/products.json';
+
+const ORDERS_KEY = '@json_orders';
+const CART_KEY = '@json_cart';
+const USERS_KEY = '@json_users';
+const PRODUCTS_KEY = '@json_products';
+
+export interface CartStorageState {
+  cartItems: CartItem[];
+  selectedSlot: string | null;
+  couponCode: string;
+  discount: number;
+}
+
+const DEFAULT_CART_STATE: CartStorageState = {
+  cartItems: [],
+  selectedSlot: null,
+  couponCode: '',
+  discount: 0,
+};
+
+async function readJson<T>(key: string): Promise<T | null> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw) as T;
+  } catch (error) {
+    console.error(`Failed to read JSON for ${key}:`, error);
+    return null;
+  }
+}
+
+async function writeJson<T>(key: string, value: T): Promise<void> {
+  try {
+    await AsyncStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.error(`Failed to write JSON for ${key}:`, error);
+  }
+}
+
+export async function loadCartState(): Promise<CartStorageState> {
+  const stored = await readJson<CartStorageState>(CART_KEY);
+  if (!stored) return DEFAULT_CART_STATE;
+
+  return {
+    cartItems: Array.isArray(stored.cartItems) ? stored.cartItems : [],
+    selectedSlot: stored.selectedSlot ?? null,
+    couponCode: stored.couponCode ?? '',
+    discount: typeof stored.discount === 'number' ? stored.discount : 0,
+  };
+}
+
+export async function saveCartState(state: CartStorageState): Promise<void> {
+  await writeJson(CART_KEY, state);
+}
+
+export async function loadUsers(): Promise<User[]> {
+  const stored = await readJson<User[]>(USERS_KEY);
+  if (Array.isArray(stored)) return stored;
+  return [];
+}
+
+export async function saveUsers(users: User[]): Promise<void> {
+  await writeJson(USERS_KEY, users);
+}
+
+export async function upsertUser(user: User): Promise<User> {
+  const existing = await loadUsers();
+  const idx = existing.findIndex(u => u.phone === user.phone);
+  if (idx >= 0) {
+    const merged = { ...existing[idx], ...user };
+    const next = [...existing];
+    next[idx] = merged;
+    await saveUsers(next);
+    return merged;
+  }
+
+  const next = [user, ...existing];
+  await saveUsers(next);
+  return user;
+}
+
+export async function findUserByPhone(phone: string): Promise<User | null> {
+  const users = await loadUsers();
+  return users.find(user => user.phone === phone) ?? null;
+}
+
+export async function loadProducts(): Promise<Product[]> {
+  const stored = await readJson<Product[]>(PRODUCTS_KEY);
+  if (Array.isArray(stored)) return stored;
+
+  const seeded = [...(productsSeedData as Product[])];
+  await writeJson(PRODUCTS_KEY, seeded);
+  return seeded;
+}
+
+export async function saveProducts(products: Product[]): Promise<void> {
+  await writeJson(PRODUCTS_KEY, products);
+}
+
+export async function loadOrders(): Promise<Order[]> {
+  const stored = await readJson<Order[]>(ORDERS_KEY);
+  if (Array.isArray(stored) && stored.length >= 0) {
+    return stored;
+  }
+
+  const seeded = [...(ordersSeedData as Order[])];
+  await writeJson(ORDERS_KEY, seeded);
+  return seeded;
+}
+
+export async function saveOrders(orders: Order[]): Promise<void> {
+  await writeJson(ORDERS_KEY, orders);
+}
+
+function getSlotLabel(slotId: string | null): string {
+  if (!slotId) return 'ASAP';
+  const slot = deliverySlotsData.find(s => s.id === slotId);
+  return slot?.label ?? slotId;
+}
+
+function buildTimeline(createdAt: Date): OrderTimeline[] {
+  const placed = createdAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  return [
+    {
+      status: 'Order Placed',
+      time: placed,
+      description: 'Your order has been placed successfully',
+      completed: true,
+    },
+    {
+      status: 'Confirmed',
+      time: '',
+      description: 'Store will confirm your order shortly',
+      completed: false,
+    },
+    {
+      status: 'Preparing',
+      time: '',
+      description: 'Store is preparing your items',
+      completed: false,
+    },
+    {
+      status: 'Out for Delivery',
+      time: '',
+      description: 'Waiting for pickup',
+      completed: false,
+    },
+    {
+      status: 'Delivered',
+      time: '',
+      description: 'Waiting for delivery',
+      completed: false,
+    },
+  ];
+}
+
+export async function createAndStoreOrder(input: {
+  items: CartItem[];
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  couponCode?: string;
+  selectedSlot: string | null;
+  address?: string;
+}): Promise<Order> {
+  const existing = await loadOrders();
+  const maxNumeric = existing.reduce((max, order) => {
+    const match = String(order.id).match(/\d+/);
+    if (!match) return max;
+    const value = Number(match[0]);
+    return Number.isFinite(value) ? Math.max(max, value) : max;
+  }, 1000);
+
+  const now = new Date();
+  const nextId = `ORD${maxNumeric + 1}`;
+  const total = input.subtotal + input.deliveryFee - input.discount;
+
+  const order: Order = {
+    id: nextId,
+    items: input.items.map(item => ({
+      id: item.id,
+      name: item.name,
+      emoji: item.emoji,
+      price: item.price,
+      quantity: item.quantity,
+      unit: item.unit,
+    })),
+    store: 'Fresh & More',
+    storeId: '1',
+    status: 'placed',
+    total,
+    subtotal: input.subtotal,
+    deliveryFee: input.deliveryFee,
+    discount: input.discount,
+    couponCode: input.couponCode || undefined,
+    deliverySlot: getSlotLabel(input.selectedSlot),
+    deliveryAddress: input.address || '42, Anna Nagar, Coimbatore',
+    createdAt: now.toISOString(),
+    estimatedDelivery: '25-30 min',
+    timeline: buildTimeline(now),
+  };
+
+  await saveOrders([order, ...existing]);
+  return order;
+}

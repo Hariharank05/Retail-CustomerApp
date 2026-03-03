@@ -41,21 +41,21 @@ export default function TabLayout() {
       <Tabs.Screen
         name="orders"
         options={{
-          tabBarLabel: 'Reorder',
+          tabBarLabel: 'Orders',
           tabBarIcon: ({ color, focused }) => (
-            <View>
-              <Icon name={focused ? 'cart-arrow-down' : 'cart-arrow-down'} size={24} color={color} />
-              <CartBadge count={cartCount} />
-            </View>
+            <Icon name={focused ? 'receipt-text' : 'receipt-text-outline'} size={24} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="cart"
         options={{
-          tabBarLabel: 'Categories',
+          tabBarLabel: 'Cart',
           tabBarIcon: ({ color, focused }) => (
-            <Icon name={focused ? 'view-grid' : 'view-grid-outline'} size={24} color={color} />
+            <View>
+              <Icon name={focused ? 'cart' : 'cart-outline'} size={24} color={color} />
+              <CartBadge count={cartCount} />
+            </View>
           ),
         }}
       />
@@ -74,17 +74,17 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: COLORS.surface,
-    borderTopColor: COLORS.border,
-    borderTopWidth: 1,
-    height: 60,
+    backgroundColor: '#FFFFFF',
+    borderTopColor: '#E0E0E0',
+    borderTopWidth: 0.5,
+    height: 62,
     paddingBottom: 8,
-    paddingTop: 4,
-    ...SHADOW.sm,
+    paddingTop: 6,
+    ...SHADOW.md,
   },
   tabLabel: {
     fontSize: 11,
-    ...FONTS.medium,
+    ...FONTS.semiBold,
   },
   badge: {
     position: 'absolute',
