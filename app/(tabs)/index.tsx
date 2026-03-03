@@ -5,10 +5,10 @@ import { COLORS, RADIUS, SHADOW, SPACING } from '@/src/utils/theme';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Dimensions,
-  FlatList, Image,
+  FlatList,
+  Image,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -21,10 +21,39 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import categoriesData from '@/data/categories.json';
 import productsData from '@/data/products.json';
 import AnimatedSearchPlaceholder from '@/src/components/AnimatedSearchPlaceholder';
+import CategorySpotlightGrid, { type SpotlightItem } from '@/src/components/CategorySpotlightGrid';
+import CategoryTabs from '@/src/components/CategoryTabs';
+import FeaturedCollections, { type FeaturedCollection } from '@/src/components/FeaturedCollections';
 import OfferBanners from '@/src/components/OfferBanners';
+import OfferStrip, { type OfferCard } from '@/src/components/OfferStrip';
 
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const CAT_ITEM_SIZE = (SCREEN_WIDTH - SPACING.base * 2 - 12 * 3) / 4;
+// --- Category Grid Data (first 8 categories) ---
+const SPOTLIGHT_ITEMS: SpotlightItem[] = categoriesData.slice(0, 8).map(cat => ({
+  id: `sg${cat.id}`,
+  categoryId: cat.id,
+  label: cat.name,
+  image: cat.image,
+  backgroundColor: cat.color,
+  itemCount: `${cat.productCount}+ items`,
+}));
+
+// --- Offer Cards Data ---
+const OFFER_CARDS: OfferCard[] = [
+  { id: 'oc1', emoji: '%', title: 'Enjoy FLAT \u20B950 OFF', subtitle: 'On your first order above \u20B9199', gradientColors: ['#FFFDE7', '#FFF9C4'] },
+  { id: 'oc2', emoji: '\ud83d\ude9a', title: 'FREE Delivery', subtitle: 'On all orders above \u20B9500', gradientColors: ['#E8F5E9', '#C8E6C9'] },
+  { id: 'oc3', emoji: '\ud83c\udf81', title: 'Buy 2 Get 1 Free', subtitle: 'On select dairy products', gradientColors: ['#E3F2FD', '#BBDEFB'] },
+  { id: 'oc4', emoji: '\ud83d\udcb0', title: 'Cashback \u20B9100', subtitle: 'On orders above \u20B9599', gradientColors: ['#F3E5F5', '#E1BEE7'] },
+];
+
+// --- Featured Collections Data ---
+const FEATURED_COLLECTIONS: FeaturedCollection[] = [
+  { id: 'fc1', label: 'Breakfast Essentials', categoryId: '3', productImages: ['https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#E3F2FD' },
+  { id: 'fc2', label: 'Healthy Snacking', categoryId: '15', productImages: ['https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1563292769-4e05b684851a?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1596451190630-186aff535bf2?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#FFF3E0' },
+  { id: 'fc3', label: 'Cooking Essentials', categoryId: '8', productImages: ['https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1599909533601-aa08c8e6d2d9?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#FBE9E7' },
+  { id: 'fc4', label: 'Instant Meals', categoryId: '14', productImages: ['https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#E8F5E9' },
+  { id: 'fc5', label: 'Sweet Cravings', categoryId: '16', productImages: ['https://images.unsplash.com/photo-1481391319762-47dff72954d9?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1666190050946-b6b4a9880c19?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#EFEBE9' },
+  { id: 'fc6', label: 'Clean & Fresh Home', categoryId: '11', productImages: ['https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1584813470613-5b1c1cad3d69?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1584556812952-905ffd0c611a?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#E0F2F1' },
+];
 
 function ProductCard({ product }: { product: any }) {
   const router = useRouter();
@@ -45,7 +74,6 @@ function ProductCard({ product }: { product: any }) {
             <Text style={styles.discountText}>{product.discount}</Text>
           </View>
         )}
-        {/* ADD button overlay on image */}
         {qty === 0 ? (
           <TouchableOpacity style={styles.addBtn} onPress={() => addToCart(product)}>
             <Text style={styles.addBtnText}>ADD</Text>
@@ -75,30 +103,60 @@ function ProductCard({ product }: { product: any }) {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  const handleCategorySelect = (name: string) => {
+    setActiveCategory(name);
+    if (name !== 'All') {
+      const cat = categoriesData.find(c => c.name === name);
+      if (cat) {
+        router.push({ pathname: '/category', params: { id: cat.id, name: cat.name } });
+      }
+    }
+  };
+
+  const handleSpotlightPress = (categoryId: string, label: string) => {
+    const cat = categoriesData.find(c => c.id === categoryId);
+    router.push({ pathname: '/category', params: { id: categoryId, name: cat?.name || label } });
+  };
+
+  const handleCollectionPress = (collection: FeaturedCollection) => {
+    const cat = categoriesData.find(c => c.id === collection.categoryId);
+    router.push({ pathname: '/category', params: { id: collection.categoryId, name: cat?.name || collection.label } });
+  };
+
+  const bestsellers = productsData.filter(p => (p.rating ?? 0) >= 4.4).slice(0, 12);
+  const freshPicks = productsData.filter(p => ['Vegetables', 'Fruits', 'Dairy'].includes(p.category)).slice(0, 10);
 
   return (
     <View style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Teal Gradient Header */}
+
+        {/* ===== HEADER ===== */}
         <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
           <SafeAreaView edges={['top']} style={{ backgroundColor: 'transparent' }}>
             <View style={styles.headerTop}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.brandLabel}>FreshMart in</Text>
+                <Text style={styles.brandLabel}>Soruban in</Text>
+                <Text style={styles.deliveryTitle}>15 minutes</Text>
                 <TouchableOpacity style={styles.locationRow} onPress={() => router.push('/store-select')}>
-                  <Text style={styles.locationText}>HOME - {user?.address || 'Coimbatore, TN'}</Text>
+                  <Text style={styles.locationText}>{user?.address || 'Tamil Nadu, 641107, India'}</Text>
                   <Icon name="chevron-down" size={14} color={COLORS.headerText} />
                 </TouchableOpacity>
               </View>
               <View style={styles.headerActions}>
-                <TouchableOpacity onPress={() => router.push('/notifications')} style={styles.headerBtn}>
-                  <Icon name="bell-outline" size={22} color={COLORS.headerText} />
-                  <View style={styles.notifDot} />
+                <TouchableOpacity onPress={() => router.push('/wallet')} style={styles.headerIconBtn}>
+                  <View style={styles.walletIcon}>
+                    <Icon name="wallet-outline" size={20} color={COLORS.headerText} />
+                  </View>
+                  <Text style={styles.walletText}>{'\u20B9'}0</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={logout} style={styles.headerBtn}>
-                  <Icon name="account-circle-outline" size={24} color={COLORS.headerText} />
+                <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} style={styles.headerIconBtn}>
+                  <View style={styles.profileIcon}>
+                    <Icon name="account" size={20} color="#FFF" />
+                  </View>
                 </TouchableOpacity>
               </View>
             </View>
@@ -116,22 +174,17 @@ export default function HomeScreen() {
           </SafeAreaView>
         </LinearGradient>
 
-        {/* Promo Banner */}
-        {/* <View style={styles.promoBanner}>
-          <View style={styles.promoContent}>
-            <Text style={styles.promoTag}>FRESH DEALS</Text>
-            <Text style={styles.promoTitle}>Save 15-25% vs other apps</Text>
-            <Text style={styles.promoSub}>Your local store, direct to door</Text>
-          </View>
-          <View style={styles.promoRight}>
-            <Text style={{ fontSize: 48 }}>{'\ud83d\udcb0'}</Text>
-          </View>
-        </View> */}
+        {/* ===== CATEGORY TABS ===== */}
+        <CategoryTabs
+          categories={categoriesData}
+          activeCategory={activeCategory}
+          onSelectCategory={handleCategorySelect}
+        />
 
-        {/* Animated Offer Banners */}
+        {/* ===== HERO BANNER CAROUSEL ===== */}
         <OfferBanners />
 
-        {/* Categories Grid (4-column like Blinkit) */}
+        {/* ===== CATEGORY SPOTLIGHT GRID ===== */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Grocery & Kitchen</Text>
@@ -139,25 +192,18 @@ export default function HomeScreen() {
               <Text style={styles.seeAll}>see all</Text>
             </TouchableOpacity>
           </View>
-          <View style={styles.catGrid}>
-            {categoriesData.slice(0, 8).map(item => (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.catCard}
-                onPress={() => router.push({ pathname: '/category', params: { id: item.id, name: item.name } })}
-                activeOpacity={0.85}
-              >
-                <View style={[styles.catImageWrap, { backgroundColor: item.color }]}>
-                  <Image source={{ uri: item.image }} style={styles.catImage} resizeMode="cover" />
-                </View>
-                <Text style={styles.catName} numberOfLines={2}>{item.name}</Text>
-                <Text style={styles.catMeta}>{item.productCount}+ items</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <CategorySpotlightGrid
+            items={SPOTLIGHT_ITEMS}
+            onPressItem={handleSpotlightPress}
+          />
         </View>
 
-        {/* Bestsellers */}
+        {/* ===== OFFER STRIP ===== */}
+        <View style={styles.section}>
+          <OfferStrip offers={OFFER_CARDS} />
+        </View>
+
+        {/* ===== BESTSELLERS ===== */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Bestsellers</Text>
@@ -166,7 +212,7 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
           <FlatList
-            data={productsData.slice(0, 10)}
+            data={bestsellers}
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={i => i.id}
@@ -175,13 +221,22 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Fresh Picks */}
+        {/* ===== FEATURED COLLECTIONS ===== */}
+        <View style={styles.section}>
+          <FeaturedCollections
+            title="DAILY ESSENTIALS"
+            collections={FEATURED_COLLECTIONS}
+            onPressCollection={handleCollectionPress}
+          />
+        </View>
+
+        {/* ===== FRESH PICKS ===== */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Fresh Picks for You</Text>
           </View>
           <FlatList
-            data={productsData.slice(8)}
+            data={freshPicks}
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={i => i.id}
@@ -190,7 +245,7 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Subscription Feature */}
+        {/* ===== SUBSCRIPTION BANNER ===== */}
         <TouchableOpacity style={styles.subscriptionBanner} onPress={() => router.push('/subscription')} activeOpacity={0.9}>
           <LinearGradient colors={COLORS.gradient.primary} style={styles.subGrad}>
             <Text style={styles.subIcon}>{'\ud83d\udcc5'}</Text>
@@ -209,107 +264,147 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  scrollContent: { paddingBottom: 100 },
+  scrollContent: { paddingBottom: 120 },
+
+  // --- Header ---
   header: {
     paddingTop: SPACING.sm,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.base,
   },
   headerTop: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'flex-start', marginBottom: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 14,
   },
-  brandLabel: { fontSize: 14, fontWeight: '700', color: COLORS.headerText },
-  deliveryTitle: { fontSize: 24, fontWeight: '800', color: COLORS.headerText },
-  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
-  locationText: { fontSize: 12, color: COLORS.headerText, fontWeight: '500' },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  headerBtn: { padding: 8, position: 'relative' },
-  notifDot: {
-    position: 'absolute', top: 8, right: 8,
-    width: 8, height: 8, borderRadius: 4,
-    backgroundColor: '#E52020',
+  brandLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: COLORS.headerText,
   },
-  searchBar: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    paddingHorizontal: 14, paddingVertical: 12,
-    ...SHADOW.sm,
+  deliveryTitle: {
+    fontSize: 26,
+    fontWeight: '900',
+    color: COLORS.headerText,
+    lineHeight: 30,
   },
-
-  promoBanner: {
-    marginHorizontal: SPACING.base, marginTop: SPACING.base,
-    borderRadius: RADIUS.lg, padding: SPACING.base + 2,
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#FFF8E1', borderWidth: 1, borderColor: '#FFE082',
-    ...SHADOW.sm,
-  },
-  promoContent: { flex: 1 },
-  promoTag: { fontSize: 10, fontWeight: '800', color: COLORS.primary, letterSpacing: 1, marginBottom: 4 },
-  promoTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginBottom: 2 },
-  promoSub: { fontSize: 12, color: COLORS.text.secondary },
-  promoRight: { marginLeft: 10 },
-
-  section: { marginTop: SPACING.xl },
-  sectionHeader: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', paddingHorizontal: SPACING.base, marginBottom: 14,
-  },
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
-  seeAll: { fontSize: 13, color: COLORS.primary, fontWeight: '700' },
-
-  catGrid: {
-    flexDirection: 'row', flexWrap: 'wrap',
-    paddingHorizontal: SPACING.base, gap: 10,
-  },
-  catCard: {
-    width: CAT_ITEM_SIZE,
+  locationRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: RADIUS.lg,
-    paddingVertical: 12,
-    paddingHorizontal: 6,
-    ...SHADOW.sm,
+    gap: 4,
+    marginTop: 3,
   },
-  catImageWrap: {
-    width: CAT_ITEM_SIZE - 20,
-    height: CAT_ITEM_SIZE - 20,
-    borderRadius: RADIUS.lg,
+  locationText: {
+    fontSize: 12,
+    color: COLORS.headerText,
+    fontWeight: '500',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 4,
+  },
+  headerIconBtn: {
+    alignItems: 'center',
+    gap: 2,
+  },
+  walletIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
-    overflow: 'hidden',
   },
-  catImage: { width: '100%', height: '100%' },
-  catName: { fontSize: 11, fontWeight: '700', color: COLORS.text.primary, textAlign: 'center', lineHeight: 14 },
-  catMeta: { fontSize: 9, color: COLORS.text.muted, marginTop: 2, fontWeight: '600' },
+  walletText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: COLORS.headerText,
+  },
+  profileIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.text.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#FFF',
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    ...SHADOW.sm,
+  },
 
+  // --- Sections ---
+  section: { marginTop: SPACING.xl },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.base,
+    marginBottom: 14,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.text.primary,
+  },
+  seeAll: {
+    fontSize: 13,
+    color: COLORS.primary,
+    fontWeight: '700',
+  },
+
+  // --- Product Card ---
   productCard: {
-    width: 155, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    width: 155,
+    backgroundColor: '#FFF',
+    borderRadius: RADIUS.lg,
     overflow: 'hidden',
     ...SHADOW.sm,
   },
   productImageWrap: { position: 'relative' },
   productThumb: { width: '100%', height: 125, backgroundColor: '#F9F9F9' },
   discountBadge: {
-    position: 'absolute', top: 6, left: 6,
-    backgroundColor: '#536DFE', borderRadius: 4,
-    paddingHorizontal: 6, paddingVertical: 2,
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    backgroundColor: '#536DFE',
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
   discountText: { fontSize: 9, color: '#FFF', fontWeight: '700' },
   addBtn: {
-    position: 'absolute', bottom: -14, right: 8,
-    borderWidth: 1.5, borderColor: COLORS.primary,
-    borderRadius: RADIUS.sm, backgroundColor: '#FFF',
-    paddingHorizontal: 16, paddingVertical: 5,
+    position: 'absolute',
+    bottom: -14,
+    right: 8,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    borderRadius: RADIUS.sm,
+    backgroundColor: '#FFF',
+    paddingHorizontal: 16,
+    paddingVertical: 5,
     ...SHADOW.sm,
   },
   addBtnText: { fontSize: 12, fontWeight: '800', color: COLORS.primary },
   qtyControl: {
-    position: 'absolute', bottom: -14, right: 8,
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: COLORS.primary, borderRadius: RADIUS.sm,
-    paddingHorizontal: 4, paddingVertical: 2,
+    position: 'absolute',
+    bottom: -14,
+    right: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
     ...SHADOW.sm,
   },
   qtyBtn: { padding: 4 },
@@ -320,6 +415,7 @@ const styles = StyleSheet.create({
   productUnit: { fontSize: 11, color: COLORS.text.muted, paddingHorizontal: 10, marginTop: 1 },
   productPrice: { fontSize: 14, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 10, paddingBottom: 12, marginTop: 3 },
 
+  // --- Subscription Banner ---
   subscriptionBanner: { marginHorizontal: SPACING.base, marginTop: SPACING.xl, marginBottom: SPACING.base, borderRadius: RADIUS.lg, overflow: 'hidden' },
   subGrad: { flexDirection: 'row', alignItems: 'center', padding: SPACING.base },
   subIcon: { fontSize: 32 },

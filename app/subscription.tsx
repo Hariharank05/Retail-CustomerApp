@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  StatusBar, Alert,
+  StatusBar, Alert, Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
@@ -49,7 +49,11 @@ export default function SubscriptionScreen() {
     <View style={[styles.subCard, !item.isActive && styles.subCardPaused]}>
       <View style={styles.subHeader}>
         <View style={styles.subProduct}>
-          <Text style={styles.subEmoji}>{item.emoji}</Text>
+          {item.image ? (
+            <Image source={{ uri: item.image }} style={styles.subImage} resizeMode="cover" />
+          ) : (
+            <Text style={styles.subEmoji}>{item.emoji}</Text>
+          )}
           <View>
             <Text style={styles.subName}>{item.productName}</Text>
             <Text style={styles.subUnit}>{item.quantity} x {item.unit}</Text>
@@ -167,6 +171,7 @@ const styles = StyleSheet.create({
   subCardPaused: { opacity: 0.7 },
   subHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   subProduct: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  subImage: { width: 48, height: 48, borderRadius: RADIUS.md, backgroundColor: '#F5F5F5' },
   subEmoji: { fontSize: 32 },
   subName: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary },
   subUnit: { fontSize: 12, color: COLORS.text.muted },

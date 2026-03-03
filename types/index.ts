@@ -16,6 +16,7 @@ export interface Category {
   image: string;
   color: string;
   productCount?: number;
+  icon?: string;
 }
 
 export interface Product {

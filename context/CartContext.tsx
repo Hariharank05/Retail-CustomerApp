@@ -102,6 +102,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     setSelectedSlot(null);
     setCouponCode('');
     setDiscount(0);
+    saveCartState({ cartItems: [], selectedSlot: null, couponCode: '', discount: 0 });
   }, []);
 
   const getItemCount = () => cartItems.reduce((sum, i) => sum + i.quantity, 0);

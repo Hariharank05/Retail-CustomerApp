@@ -1,12 +1,18 @@
 [
-  { "id": "1", "name": "Vegetables", "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=240&q=80", "color": "#E8F5E9", "productCount": 45 },
-  { "id": "2", "name": "Fruits", "image": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=240&q=80", "color": "#FFF3E0", "productCount": 32 },
-  { "id": "3", "name": "Dairy", "image": "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=240&q=80", "color": "#E3F2FD", "productCount": 18 },
-  { "id": "4", "name": "Grains", "image": "https://images.unsplash.com/photo-1633409361618-c73427e4e206?auto=format&fit=crop&w=240&q=80", "color": "#FFF8E1", "productCount": 22 },
-  { "id": "5", "name": "Snacks", "image": "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=240&q=80", "color": "#FCE4EC", "productCount": 38 },
-  { "id": "6", "name": "Beverages", "image": "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=240&q=80", "color": "#F3E5F5", "productCount": 25 },
-  { "id": "7", "name": "Bakery", "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=240&q=80", "color": "#FFF8E1", "productCount": 15 },
-  { "id": "8", "name": "Spices", "image": "https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=240&q=80", "color": "#FBE9E7", "productCount": 30 },
-  { "id": "9", "name": "Oils", "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=240&q=80", "color": "#FFFDE7", "productCount": 12 },
-  { "id": "10", "name": "Frozen", "image": "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=240&q=80", "color": "#E8EAF6", "productCount": 20 }
+  { "id": "1", "name": "Vegetables", "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=240&q=80", "color": "#E8F5E9", "productCount": 45, "icon": "leaf" },
+  { "id": "2", "name": "Fruits", "image": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=240&q=80", "color": "#FFF3E0", "productCount": 32, "icon": "fruit-cherries" },
+  { "id": "3", "name": "Dairy", "image": "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=240&q=80", "color": "#E3F2FD", "productCount": 18, "icon": "cup" },
+  { "id": "4", "name": "Grains", "image": "https://images.unsplash.com/photo-1633409361618-c73427e4e206?auto=format&fit=crop&w=240&q=80", "color": "#FFF8E1", "productCount": 22, "icon": "grain" },
+  { "id": "5", "name": "Snacks", "image": "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=240&q=80", "color": "#FCE4EC", "productCount": 38, "icon": "cookie" },
+  { "id": "6", "name": "Beverages", "image": "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=240&q=80", "color": "#F3E5F5", "productCount": 25, "icon": "cup-water" },
+  { "id": "7", "name": "Bakery", "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=240&q=80", "color": "#FFF8E1", "productCount": 15, "icon": "bread-slice" },
+  { "id": "8", "name": "Spices", "image": "https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=240&q=80", "color": "#FBE9E7", "productCount": 30, "icon": "shaker" },
+  { "id": "9", "name": "Oils", "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=240&q=80", "color": "#FFFDE7", "productCount": 12, "icon": "water" },
+  { "id": "10", "name": "Frozen", "image": "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=240&q=80", "color": "#E8EAF6", "productCount": 20, "icon": "snowflake" },
+  { "id": "11", "name": "Household", "image": "https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?auto=format&fit=crop&w=240&q=80", "color": "#E0F2F1", "productCount": 28, "icon": "home-variant" },
+  { "id": "12", "name": "Personal Care", "image": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=240&q=80", "color": "#F3E5F5", "productCount": 22, "icon": "face-woman-shimmer" },
+  { "id": "13", "name": "Baby Products", "image": "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=240&q=80", "color": "#E8F5E9", "productCount": 15, "icon": "baby-carriage" },
+  { "id": "14", "name": "Instant Food", "image": "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=240&q=80", "color": "#FFF3E0", "productCount": 20, "icon": "noodles" },
+  { "id": "15", "name": "Dry Fruits", "image": "https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=240&q=80", "color": "#FBE9E7", "productCount": 18, "icon": "peanut" },
+  { "id": "16", "name": "Chocolates", "image": "https://images.unsplash.com/photo-1481391319762-47dff72954d9?auto=format&fit=crop&w=240&q=80", "color": "#EFEBE9", "productCount": 16, "icon": "candy" }
 ]

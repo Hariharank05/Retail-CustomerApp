@@ -18,6 +18,17 @@ export const COLORS = {
   headerText: '#1F1F1F',
   blinkitGreen: '#1C8C10',
   lightGrayBg: '#F5F7F9',
+  pastel: {
+    green: '#E8F5E9',
+    orange: '#FFF3E0',
+    blue: '#E3F2FD',
+    yellow: '#FFF8E1',
+    pink: '#FCE4EC',
+    purple: '#F3E5F5',
+    red: '#FFEBEE',
+    teal: '#E0F2F1',
+    brown: '#EFEBE9',
+  },
   text: {
     primary: '#1A1A1A',
     secondary: '#555555',
@@ -44,6 +55,7 @@ export const COLORS = {
 };
 
 export const FONTS = {
+  extraBold: { fontWeight: '800' as const },
   bold: { fontWeight: '700' as const },
   semiBold: { fontWeight: '600' as const },
   medium: { fontWeight: '500' as const },
@@ -101,5 +113,12 @@ export const SHADOW = {
     shadowOpacity: 0.15,
     shadowRadius: 16,
     elevation: 8,
+  },
+  floating: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 10,
   },
 };

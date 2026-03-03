@@ -2,19 +2,19 @@
 import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { CartProvider, useCart } from '@/context/CartContext';
 import { AppProvider } from '@/context/AppContext';
-import { COLORS, SHADOW, SPACING } from '@/src/utils/theme';
+import { COLORS } from '@/src/utils/theme';
+import FloatingCartBar from '@/src/components/FloatingCartBar';
 
 function RootLayoutNav() {
   const { isLoading, isAuthenticated } = useAuth();
-  const { getItemCount } = useCart();
+  const { getItemCount, getTotal, clearCart } = useCart();
   const segments = useSegments();
   const router = useRouter();
   const cartCount = getItemCount();
@@ -25,6 +25,7 @@ function RootLayoutNav() {
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!isAuthenticated && !inAuthGroup) {
+      clearCart();
       router.replace('/(auth)' as any);
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)' as any);
@@ -40,6 +41,8 @@ function RootLayoutNav() {
   }
 
   const inAuthGroup = segments[0] === '(auth)';
+  const inCartTab = segments[0] === '(tabs)' && segments[1] === 'cart';
+  const inCheckout = segments[0] === 'checkout';
 
   return (
     <>
@@ -58,18 +61,12 @@ function RootLayoutNav() {
         <Stack.Screen name="order-tracking" />
         <Stack.Screen name="wallet" />
       </Stack>
-      {!inAuthGroup && cartCount > 0 ? (
-        <TouchableOpacity
-          style={styles.floatingCart}
-          activeOpacity={0.9}
-          onPress={() => router.push('/(tabs)/cart')}
-        >
-          <Icon name="cart-outline" size={22} color="#FFF" />
-          <View style={styles.floatingBadge}>
-            <Text style={styles.floatingBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text>
-          </View>
-        </TouchableOpacity>
-      ) : null}
+      <FloatingCartBar
+        itemCount={cartCount}
+        totalAmount={getTotal()}
+        onPress={() => router.push('/(tabs)/cart')}
+        visible={isAuthenticated && !inAuthGroup && !inCartTab && !inCheckout && cartCount > 0}
+      />
       <StatusBar style="dark" translucent={true} backgroundColor="transparent" />
     </>
   );
@@ -88,37 +85,3 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  floatingCart: {
-    position: 'absolute',
-    right: SPACING.base,
-    bottom: 82,
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.primary,
-    ...SHADOW.md,
-  },
-  floatingBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#E52020',
-    borderWidth: 1.5,
-    borderColor: '#FFF',
-  },
-  floatingBadgeText: {
-    color: '#FFF',
-    fontSize: 9,
-    fontWeight: '700',
-  },
-});
