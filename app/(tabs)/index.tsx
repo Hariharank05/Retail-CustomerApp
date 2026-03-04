@@ -89,6 +89,7 @@ function ProductCard({ product }: { product: any }) {
   const { addToCart, cartItems, updateQuantity } = useCart();
   const cartItem = cartItems.find(i => i.id === product.id);
   const qty = cartItem?.quantity || 0;
+  const isPriceOnRequest = !!product.priceOnRequest || product.price == null;
 
   return (
     <TouchableOpacity
@@ -127,7 +128,9 @@ function ProductCard({ product }: { product: any }) {
       )}
       <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
       <Text style={styles.productUnit}>{product.unit}</Text>
-      <Text style={styles.productPrice}>{'\u20B9'}{product.price}</Text>
+      <Text style={styles.productPrice}>
+        {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${product.price}`}
+      </Text>
     </TouchableOpacity>
   );
 }
@@ -135,7 +138,9 @@ function ProductCard({ product }: { product: any }) {
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { getItemCount } = useCart();
   const [activeCategory, setActiveCategory] = useState('All');
+  const hasFloatingCart = getItemCount() > 0;
 
   const handleCategorySelect = (name: string) => {
     setActiveCategory(name);
@@ -173,7 +178,13 @@ export default function HomeScreen() {
   return (
     <View style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollContent,
+          hasFloatingCart ? styles.scrollContentWithCart : styles.scrollContentDefault,
+        ]}
+      >
 
         {/* ===== HEADER ===== */}
         <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
@@ -268,15 +279,6 @@ export default function HomeScreen() {
           <OfferStrip offers={OFFER_CARDS} />
         </View> */}
 
-        {/* ===== FEATURED COLLECTIONS ===== */}
-        <View style={styles.section}>
-          <FeaturedCollections
-            title="DAILY ESSENTIALS"
-            collections={FEATURED_COLLECTIONS}
-            onPressCollection={handleCollectionPress}
-          />
-        </View>
-
         {/* ===== FRESH PICKS ===== */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -290,6 +292,15 @@ export default function HomeScreen() {
             contentContainerStyle={styles.productRailContent}
             style={styles.productRail}
             renderItem={({ item }) => <ProductCard product={item} />}
+          />
+        </View>
+
+        {/* ===== FEATURED COLLECTIONS ===== */}
+        <View style={styles.section}>
+          <FeaturedCollections
+            title="DAILY ESSENTIALS"
+            collections={FEATURED_COLLECTIONS}
+            onPressCollection={handleCollectionPress}
           />
         </View>
 
@@ -331,7 +342,9 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  scrollContent: { paddingBottom: 120 },
+  scrollContent: {},
+  scrollContentDefault: { paddingBottom: SPACING.base },
+  scrollContentWithCart: { paddingBottom: 120 },
 
   // --- Header ---
   header: {
@@ -342,12 +355,12 @@ const styles = StyleSheet.create({
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     marginBottom: 14,
   },
   brandLabel: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '700',
     color: COLORS.headerText,
   },
   deliveryTitle: {
@@ -360,27 +373,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 3,
+    marginTop: 6,
   },
   locationText: {
-    fontSize: 12,
+    fontSize: 13,
     color: COLORS.headerText,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 4,
+    marginTop: 0,
   },
   headerIconBtn: {
+    minWidth: 44,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 2,
   },
   walletIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -389,6 +404,8 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     color: COLORS.headerText,
+    marginTop: 1,
+    textAlign: 'center',
   },
   profileIcon: {
     width: 40,

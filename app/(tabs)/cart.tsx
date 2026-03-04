@@ -64,7 +64,11 @@ export default function CartScreen() {
                 <View style={styles.itemInfo}>
                   <Text style={styles.itemName}>{item.name}</Text>
                   <Text style={styles.itemUnit}>{item.unit}</Text>
-                  <Text style={styles.itemPrice}>{'\u20B9'}{item.price * item.quantity}</Text>
+                  <Text style={styles.itemPrice}>
+                    {(item.priceOnRequest || item.price == null)
+                      ? 'Price on request'
+                      : `${'\u20B9'}${(item.price ?? 0) * item.quantity}`}
+                  </Text>
                 </View>
                 <View style={styles.qtyControl}>
                   <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity - 1)} style={styles.qtyBtn}>

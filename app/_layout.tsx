@@ -69,6 +69,7 @@ function RootLayoutNav() {
         <Stack.Screen name="about-freshmart" />
         <Stack.Screen name="quotation-list" />
         <Stack.Screen name="quotation-detail" />
+        <Stack.Screen name="owner-quotations" />
       </Stack>
       <FloatingCartBar
         itemCount={cartCount}

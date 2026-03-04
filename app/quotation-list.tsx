@@ -66,10 +66,12 @@ export default function QuotationListScreen() {
             <Text style={styles.cardEstimate}>
               {item.status === 'quoted' && item.totalQuoted
                 ? `\u20B9${item.totalQuoted}`
-                : `~\u20B9${item.totalEstimated}`}
+                : item.totalEstimated > 0
+                  ? `~\u20B9${item.totalEstimated}`
+                  : 'Price TBD'}
             </Text>
             <Text style={styles.cardEstLabel}>
-              {item.status === 'quoted' ? 'Quoted' : 'Estimated'}
+              {item.status === 'quoted' ? 'Quoted' : item.totalEstimated > 0 ? 'Estimated' : 'Awaiting quote'}
             </Text>
           </View>
         </View>
@@ -89,6 +91,10 @@ export default function QuotationListScreen() {
           <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Quotations</Text>
+        <TouchableOpacity onPress={() => router.push('/owner-quotations' as any)} style={styles.ownerBtn}>
+          <Icon name="store-edit-outline" size={18} color={COLORS.primary} />
+          <Text style={styles.ownerBtnText}>Owner</Text>
+        </TouchableOpacity>
       </View>
 
       {quotations.length === 0 ? (
@@ -123,6 +129,8 @@ const styles = StyleSheet.create({
   },
   back: { marginRight: SPACING.md },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, flex: 1 },
+  ownerBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  ownerBtnText: { fontSize: 12, color: COLORS.primary, fontWeight: '700' },
   list: { padding: SPACING.base },
 
   card: {

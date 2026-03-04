@@ -27,6 +27,7 @@ export default function SearchScreen() {
   const renderProduct = ({ item }: { item: any }) => {
     const cartItem = cartItems.find(i => i.id === item.id);
     const qty = cartItem?.quantity || 0;
+    const isPriceOnRequest = !!item.priceOnRequest || item.price == null;
 
     return (
       <TouchableOpacity
@@ -37,7 +38,9 @@ export default function SearchScreen() {
         <View style={styles.productInfo}>
           <Text style={styles.productName}>{item.name}</Text>
           <Text style={styles.productUnit}>{item.unit}</Text>
-          <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
+          <Text style={styles.productPrice}>
+            {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${item.price}`}
+          </Text>
         </View>
         {qty === 0 ? (
           <TouchableOpacity style={styles.addBtn} onPress={() => addToCart(item)}>

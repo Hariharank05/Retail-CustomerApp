@@ -25,13 +25,14 @@ export default function CheckoutScreen() {
   } = useCart();
   const { addQuotation } = useQuotations();
 
-  const hasPriceOnRequest = cartItems.some(item => {
-    const product = productsData.find(p => p.id === item.id);
-    return product?.priceOnRequest;
-  });
+  const isPriceOnRequestItem = (itemId: string) => {
+    const product = productsData.find(p => p.id === itemId);
+    return !!product?.priceOnRequest || product?.price == null;
+  };
+
+  const hasPriceOnRequest = cartItems.some(item => isPriceOnRequestItem(item.id));
   const priceOnRequestItems = cartItems.filter(item => {
-    const product = productsData.find(p => p.id === item.id);
-    return product?.priceOnRequest;
+    return isPriceOnRequestItem(item.id);
   });
 
   const [couponInput, setCouponInput] = useState(couponCode);
@@ -77,6 +78,22 @@ export default function CheckoutScreen() {
     );
   };
 
+  const handlePlaceOrderWithoutQuote = () => {
+    Alert.alert(
+      'Place Order Without Quote?',
+      'Some items have price on request. Final bill may be updated by the store before delivery. Continue?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Place Order',
+          onPress: () => {
+            void handlePlaceOrder();
+          },
+        },
+      ]
+    );
+  };
+
   const handleRequestQuote = () => {
     if (!selectedSlot) {
       Alert.alert('Select Delivery Slot', 'Please choose a delivery time slot.');
@@ -91,7 +108,7 @@ export default function CheckoutScreen() {
         image: item.image,
         quantity: item.quantity,
         unit: item.unit,
-        estimatedPrice: item.price * item.quantity,
+        estimatedPrice: item.price != null ? item.price * item.quantity : 0,
       })),
       status: 'pending',
       totalEstimated: subtotal,
@@ -171,7 +188,7 @@ export default function CheckoutScreen() {
             <Text style={styles.sectionTitle}>Order Summary ({getItemCount()} items)</Text>
           </View>
           {cartItems.map(item => {
-            const isPOR = productsData.find(p => p.id === item.id)?.priceOnRequest;
+            const isPOR = isPriceOnRequestItem(item.id);
             return (
               <View key={item.id} style={styles.itemRow}>
                 <Image source={{ uri: item.image }} style={styles.itemImage} />
@@ -185,7 +202,9 @@ export default function CheckoutScreen() {
                   )}
                 </View>
                 <Text style={[styles.itemPrice, isPOR && styles.itemPriceEstimate]}>
-                  {isPOR ? '~' : ''}{'\u20B9'}{item.price * item.quantity}
+                  {isPOR
+                    ? 'Price on request'
+                    : `${'\u20B9'}${(item.price ?? 0) * item.quantity}`}
                 </Text>
               </View>
             );
@@ -328,7 +347,7 @@ export default function CheckoutScreen() {
           <Icon name="information-outline" size={18} color={COLORS.status.warning} />
           <Text style={styles.porNoticeText}>
             {priceOnRequestItems.length} item(s) require price confirmation from the store.
-            A quote request will be sent instead of placing the order directly.
+            You can request a quote first or place the order directly.
           </Text>
         </View>
       )}
@@ -342,10 +361,16 @@ export default function CheckoutScreen() {
           </Text>
         </View>
         {hasPriceOnRequest ? (
-          <TouchableOpacity style={[styles.placeOrderBtn, styles.quoteBtn]} onPress={handleRequestQuote}>
-            <Icon name="file-document-edit-outline" size={18} color="#FFF" />
-            <Text style={styles.placeOrderText}>Request Quote</Text>
-          </TouchableOpacity>
+          <View style={styles.dualActionWrap}>
+            <TouchableOpacity style={[styles.placeOrderBtn, styles.quoteBtn, styles.dualActionBtn]} onPress={handleRequestQuote}>
+              <Icon name="file-document-edit-outline" size={18} color="#FFF" />
+              <Text style={styles.placeOrderText}>Request Quote</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.placeOrderBtn, styles.directOrderBtn, styles.dualActionBtn]} onPress={handlePlaceOrderWithoutQuote}>
+              <Icon name="cart-check" size={18} color="#FFF" />
+              <Text style={styles.placeOrderText} numberOfLines={1}>Place Order</Text>
+            </TouchableOpacity>
+          </View>
         ) : (
           <TouchableOpacity style={styles.placeOrderBtn} onPress={handlePlaceOrder}>
             <Text style={styles.placeOrderText}>Place Order</Text>
@@ -472,8 +497,11 @@ const styles = StyleSheet.create({
     gap: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.full,
     paddingVertical: 14,
   },
-  placeOrderText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+  placeOrderText: { color: '#FFF', fontWeight: '700', fontSize: 14, flexShrink: 1 },
   quoteBtn: { backgroundColor: '#F59E0B' },
+  directOrderBtn: { backgroundColor: COLORS.primary },
+  dualActionWrap: { flex: 1, flexDirection: 'row', gap: 8 },
+  dualActionBtn: { flex: 1, paddingVertical: 12, paddingHorizontal: 10 },
   porNotice: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
     backgroundColor: '#FFF8E1', borderRadius: RADIUS.md,

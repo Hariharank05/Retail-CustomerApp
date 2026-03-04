@@ -19,6 +19,7 @@ export default function ProductDetailScreen() {
   const product = productsData.find(p => p.id === id);
   const cartItem = cartItems.find(i => i.id === id);
   const qty = cartItem?.quantity || 0;
+  const isPriceOnRequest = !!product?.priceOnRequest || product?.price == null;
 
   const relatedProducts = productsData.filter(
     p => p.category === product?.category && p.id !== id
@@ -62,11 +63,6 @@ export default function ProductDetailScreen() {
               </TouchableOpacity>
             </View>
           </View>
-          {/* Delivery time badge */}
-          <View style={styles.deliveryBadge}>
-            <Icon name="clock-outline" size={12} color={COLORS.text.muted} />
-            <Text style={styles.deliveryText}>10 MINS</Text>
-          </View>
         </View>
 
         {/* Info */}
@@ -75,7 +71,9 @@ export default function ProductDetailScreen() {
           <Text style={styles.productUnit}>{product.unit}</Text>
 
           <View style={styles.priceRow}>
-            <Text style={styles.price}>{'\u20B9'}{product.price}</Text>
+            <Text style={styles.price}>
+              {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${product.price}`}
+            </Text>
             {product.rating && (
               <View style={styles.ratingRow}>
                 <Icon name="star" size={16} color="#FFB300" />
@@ -111,7 +109,11 @@ export default function ProductDetailScreen() {
         {relatedProducts.length > 0 && (
           <View style={styles.relatedSection}>
             <Text style={styles.relatedTitle}>You might also like</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.relatedListContent}
+            >
               {relatedProducts.map(p => (
                 <TouchableOpacity
                   key={p.id}
@@ -120,7 +122,9 @@ export default function ProductDetailScreen() {
                 >
                   <Image source={{ uri: p.image }} style={styles.relatedImage} />
                   <Text style={styles.relatedName} numberOfLines={1}>{p.name}</Text>
-                  <Text style={styles.relatedPrice}>{'\u20B9'}{p.price}</Text>
+                  <Text style={styles.relatedPrice}>
+                    {(p.priceOnRequest || p.price == null) ? 'Ask Price' : `${'\u20B9'}${p.price}`}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -133,15 +137,17 @@ export default function ProductDetailScreen() {
       {/* Sticky Bottom Bar */}
       <View style={styles.stickyBar}>
         <View>
-          <Text style={styles.stickyPrice}>{'\u20B9'}{product.price}</Text>
-          {product.discount && (
+          <Text style={styles.stickyPrice}>
+            {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${product.price}`}
+          </Text>
+          {product.discount && !isPriceOnRequest && (
             <Text style={styles.stickyMrp}>MRP {'\u20B9'}{Math.round(product.price * 1.2)}</Text>
           )}
         </View>
         {qty === 0 ? (
           <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(product as any)}>
             <Icon name="cart-plus" size={20} color="#FFF" />
-            <Text style={styles.addToCartText}>Add to Cart</Text>
+            <Text style={styles.addToCartText}>{isPriceOnRequest ? 'Add for Quote' : 'Add to Cart'}</Text>
           </TouchableOpacity>
         ) : (
           <View style={styles.stickyQtyControl}>
@@ -186,13 +192,6 @@ const styles = StyleSheet.create({
     ...SHADOW.sm,
   },
   overlayRight: { flexDirection: 'row', gap: 8 },
-  deliveryBadge: {
-    position: 'absolute', bottom: 12, left: 12,
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: RADIUS.sm,
-    paddingHorizontal: 8, paddingVertical: 4,
-  },
-  deliveryText: { fontSize: 10, fontWeight: '700', color: COLORS.text.muted },
 
   infoSection: {
     backgroundColor: '#FFF', padding: SPACING.base, marginTop: 2,
@@ -216,11 +215,16 @@ const styles = StyleSheet.create({
   qtyBtnDisabled: { borderColor: COLORS.border },
   qtyText: { fontSize: 20, fontWeight: '800', color: COLORS.text.primary, minWidth: 24, textAlign: 'center' },
 
-  relatedSection: { padding: SPACING.base },
+  relatedSection: { paddingVertical: SPACING.base, paddingLeft: SPACING.base },
   relatedTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, marginBottom: 12 },
+  relatedListContent: {
+    paddingRight: SPACING.base,
+    paddingBottom: 4,
+  },
   relatedCard: {
     width: 120, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
-    padding: SPACING.sm, marginRight: 10,
+    padding: SPACING.sm, marginRight: SPACING.sm,
+    justifyContent: 'flex-start',
     ...SHADOW.sm,
   },
   relatedImage: { width: '100%', height: 80, borderRadius: RADIUS.md, marginBottom: 6 },

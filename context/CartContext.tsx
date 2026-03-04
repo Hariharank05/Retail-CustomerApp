@@ -106,7 +106,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const getItemCount = () => cartItems.reduce((sum, i) => sum + i.quantity, 0);
-  const getSubtotal = () => cartItems.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+  const getSubtotal = () => cartItems.reduce((sum, i) => sum + ((i.price ?? 0) * i.quantity), 0);
   const getDeliveryFee = () => getSubtotal() > 500 ? 0 : 30;
   const getTotal = () => {
     const subtotal = getSubtotal();

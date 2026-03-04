@@ -121,11 +121,15 @@ export default function QuotationDetailScreen() {
                 {item.quotedPrice != null ? (
                   <>
                     <Text style={styles.itemQuoted}>{'\u20B9'}{item.quotedPrice}</Text>
-                    <Text style={styles.itemEstCrossed}>{'\u20B9'}{item.estimatedPrice}</Text>
+                    <Text style={styles.itemEstCrossed}>
+                      {item.estimatedPrice ? `${'\u20B9'}${item.estimatedPrice}` : 'Price TBD'}
+                    </Text>
                   </>
                 ) : (
                   <>
-                    <Text style={styles.itemEst}>~{'\u20B9'}{item.estimatedPrice}</Text>
+                    <Text style={styles.itemEst}>
+                      {item.estimatedPrice ? `~${'\u20B9'}${item.estimatedPrice}` : 'Price TBD'}
+                    </Text>
                     <Text style={styles.itemEstLabel}>Estimated</Text>
                   </>
                 )}
@@ -172,7 +176,9 @@ export default function QuotationDetailScreen() {
           <View style={styles.summaryCard}>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Estimated Total</Text>
-              <Text style={styles.summaryValue}>{'\u20B9'}{quotation.totalEstimated}</Text>
+              <Text style={styles.summaryValue}>
+                {quotation.totalEstimated > 0 ? `${'\u20B9'}${quotation.totalEstimated}` : 'Price TBD'}
+              </Text>
             </View>
             {quotation.totalQuoted != null && (
               <View style={styles.summaryRow}>
