@@ -243,7 +243,8 @@ export default function HomeScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={i => i.id}
-            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 10 }}
+            contentContainerStyle={styles.productRailContent}
+            style={styles.productRail}
             renderItem={({ item }) => <ProductCard product={item} />}
           />
         </View>
@@ -286,7 +287,8 @@ export default function HomeScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={i => i.id}
-            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 10 }}
+            contentContainerStyle={styles.productRailContent}
+            style={styles.productRail}
             renderItem={({ item }) => <ProductCard product={item} />}
           />
         </View>
@@ -304,7 +306,8 @@ export default function HomeScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={i => i.id}
-            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 10 }}
+            contentContainerStyle={styles.productRailContent}
+            style={styles.productRail}
             renderItem={({ item }) => <ProductCard product={item} />}
           />
         </View>
@@ -408,6 +411,8 @@ const styles = StyleSheet.create({
 
   // --- Sections ---
   section: { marginTop: SPACING.xl },
+  productRail: { marginBottom: 8 },
+  productRailContent: { paddingLeft: SPACING.base, gap: 10, paddingBottom: 6 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
