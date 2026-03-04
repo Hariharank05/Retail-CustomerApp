@@ -9,7 +9,9 @@ import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useQuotations } from '@/context/QuotationContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
+import productsData from '@/data/products.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { createAndStoreOrder } from '@/src/utils/localJsonStorage';
 
@@ -21,6 +23,16 @@ export default function CheckoutScreen() {
     couponCode, discount, getSubtotal, getDeliveryFee, getTotal,
     getItemCount, clearCart, applyCoupon,
   } = useCart();
+  const { addQuotation } = useQuotations();
+
+  const hasPriceOnRequest = cartItems.some(item => {
+    const product = productsData.find(p => p.id === item.id);
+    return product?.priceOnRequest;
+  });
+  const priceOnRequestItems = cartItems.filter(item => {
+    const product = productsData.find(p => p.id === item.id);
+    return product?.priceOnRequest;
+  });
 
   const [couponInput, setCouponInput] = useState(couponCode);
   const [couponMsg, setCouponMsg] = useState('');
@@ -60,6 +72,44 @@ export default function CheckoutScreen() {
         onPress: () => {
           clearCart();
           router.replace('/(tabs)/orders');
+        },
+      }]
+    );
+  };
+
+  const handleRequestQuote = () => {
+    if (!selectedSlot) {
+      Alert.alert('Select Delivery Slot', 'Please choose a delivery time slot.');
+      return;
+    }
+
+    const quotation = addQuotation({
+      items: cartItems.map(item => ({
+        productId: item.id,
+        productName: item.name,
+        emoji: item.emoji,
+        image: item.image,
+        quantity: item.quantity,
+        unit: item.unit,
+        estimatedPrice: item.price * item.quantity,
+      })),
+      status: 'pending',
+      totalEstimated: subtotal,
+      deliverySlot: selectedSlot,
+      deliveryAddress: user?.address || '42, Anna Nagar, Coimbatore',
+      note: instructions || undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+    Alert.alert(
+      'Quote Requested!',
+      `Your price quote request (${quotation.id}) for ${getItemCount()} items has been sent to the store. You'll be notified once the store responds.`,
+      [{
+        text: 'View Quotations',
+        onPress: () => {
+          clearCart();
+          router.replace('/quotation-list' as any);
         },
       }]
     );
@@ -120,16 +170,26 @@ export default function CheckoutScreen() {
             <Icon name="cart-outline" size={20} color={COLORS.primary} />
             <Text style={styles.sectionTitle}>Order Summary ({getItemCount()} items)</Text>
           </View>
-          {cartItems.map(item => (
-            <View key={item.id} style={styles.itemRow}>
-              <Image source={{ uri: item.image }} style={styles.itemImage} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.itemName}>{item.name}</Text>
-                <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
+          {cartItems.map(item => {
+            const isPOR = productsData.find(p => p.id === item.id)?.priceOnRequest;
+            return (
+              <View key={item.id} style={styles.itemRow}>
+                <Image source={{ uri: item.image }} style={styles.itemImage} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.itemName}>{item.name}</Text>
+                  <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
+                  {isPOR && (
+                    <View style={styles.porBadge}>
+                      <Text style={styles.porBadgeText}>Price on Request</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={[styles.itemPrice, isPOR && styles.itemPriceEstimate]}>
+                  {isPOR ? '~' : ''}{'\u20B9'}{item.price * item.quantity}
+                </Text>
               </View>
-              <Text style={styles.itemPrice}>{'\u20B9'}{item.price * item.quantity}</Text>
-            </View>
-          ))}
+            );
+          })}
         </View>
 
         {/* Delivery Slot */}
@@ -262,16 +322,36 @@ export default function CheckoutScreen() {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* Place Order Button */}
+      {/* Price on Request Notice */}
+      {hasPriceOnRequest && (
+        <View style={styles.porNotice}>
+          <Icon name="information-outline" size={18} color={COLORS.status.warning} />
+          <Text style={styles.porNoticeText}>
+            {priceOnRequestItems.length} item(s) require price confirmation from the store.
+            A quote request will be sent instead of placing the order directly.
+          </Text>
+        </View>
+      )}
+
+      {/* Place Order / Request Quote Button */}
       <View style={styles.footer}>
         <View style={styles.footerInfo}>
           <Text style={styles.footerTotal}>{'\u20B9'}{total}</Text>
-          <Text style={styles.footerItems}>{getItemCount()} items</Text>
+          <Text style={styles.footerItems}>
+            {getItemCount()} items{hasPriceOnRequest ? ' (est.)' : ''}
+          </Text>
         </View>
-        <TouchableOpacity style={styles.placeOrderBtn} onPress={handlePlaceOrder}>
-          <Text style={styles.placeOrderText}>Place Order</Text>
-          <Icon name="arrow-right" size={18} color="#FFF" />
-        </TouchableOpacity>
+        {hasPriceOnRequest ? (
+          <TouchableOpacity style={[styles.placeOrderBtn, styles.quoteBtn]} onPress={handleRequestQuote}>
+            <Icon name="file-document-edit-outline" size={18} color="#FFF" />
+            <Text style={styles.placeOrderText}>Request Quote</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity style={styles.placeOrderBtn} onPress={handlePlaceOrder}>
+            <Text style={styles.placeOrderText}>Place Order</Text>
+            <Icon name="arrow-right" size={18} color="#FFF" />
+          </TouchableOpacity>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -316,6 +396,12 @@ const styles = StyleSheet.create({
   itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
   itemUnit: { fontSize: 12, color: COLORS.text.muted },
   itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
+  itemPriceEstimate: { color: COLORS.text.muted, fontStyle: 'italic' },
+  porBadge: {
+    backgroundColor: '#FFF3E0', borderRadius: RADIUS.sm,
+    paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start', marginTop: 3,
+  },
+  porBadgeText: { fontSize: 10, fontWeight: '700', color: COLORS.status.warning },
 
   slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   slotCard: {
@@ -387,4 +473,12 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   placeOrderText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+  quoteBtn: { backgroundColor: '#F59E0B' },
+  porNotice: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 8,
+    backgroundColor: '#FFF8E1', borderRadius: RADIUS.md,
+    padding: SPACING.md, marginHorizontal: SPACING.base, marginBottom: 12,
+    borderWidth: 1, borderColor: '#FFE082',
+  },
+  porNoticeText: { flex: 1, fontSize: 13, color: COLORS.text.secondary, lineHeight: 18 },
 });

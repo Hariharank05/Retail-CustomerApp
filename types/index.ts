@@ -33,6 +33,7 @@ export interface Product {
   inStock?: boolean;
   rating?: number;
   reviewCount?: number;
+  priceOnRequest?: boolean;
 }
 
 export interface Store {
@@ -122,15 +123,37 @@ export interface Notification {
   icon?: string;
 }
 
-export interface Subscription {
+export interface SubscriptionSetTemplate {
   id: string;
+  name: string;
+  description: string;
+  emoji: string;
+  image?: string;
+  color: string;
+  productIds: string[];
+  suggestedFrequency: 'daily' | 'alternate' | 'weekly';
+  tag?: string;
+}
+
+export interface SubscriptionItem {
   productId: string;
   productName: string;
   emoji: string;
+  image?: string;
   quantity: number;
   unit: string;
-  frequency: 'daily' | 'alternate' | 'weekly';
   price: number;
+}
+
+export interface Subscription {
+  id: string;
+  setId: string;
+  setName: string;
+  setEmoji: string;
+  setImage?: string;
+  items: SubscriptionItem[];
+  frequency: 'daily' | 'alternate' | 'weekly';
+  totalPrice: number;
   isActive: boolean;
   nextDelivery?: string;
 }
@@ -148,4 +171,32 @@ export interface SuggestionProduct {
   name: string;
   emoji: string;
   price: number;
+}
+
+export type QuotationStatus = 'pending' | 'quoted' | 'accepted' | 'rejected' | 'expired';
+
+export interface QuotationItem {
+  productId: string;
+  productName: string;
+  emoji: string;
+  image?: string;
+  quantity: number;
+  unit: string;
+  estimatedPrice: number;
+  quotedPrice?: number;
+}
+
+export interface Quotation {
+  id: string;
+  items: QuotationItem[];
+  status: QuotationStatus;
+  totalEstimated: number;
+  totalQuoted?: number;
+  deliverySlot: string;
+  deliveryAddress: string;
+  note?: string;
+  storeResponse?: string;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt?: string;
 }

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "set_daily_essentials",
+    "name": "Daily Essentials Set",
+    "description": "Start your day right with fresh milk, bread, and eggs",
+    "emoji": "\ud83c\udf05",
+    "image": "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=400&q=80",
+    "color": "#E3F2FD",
+    "productIds": ["3", "6", "60"],
+    "suggestedFrequency": "daily",
+    "tag": "Most Popular"
+  },
+  {
+    "id": "set_vegetable_weekly",
+    "name": "Vegetable Weekly Set",
+    "description": "Essential vegetables for your weekly cooking",
+    "emoji": "\ud83e\udd6c",
+    "image": "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=400&q=80",
+    "color": "#E8F5E9",
+    "productIds": ["1", "4", "13", "7"],
+    "suggestedFrequency": "weekly",
+    "tag": "Best Value"
+  },
+  {
+    "id": "set_fruit_health",
+    "name": "Fruit Health Set",
+    "description": "Stay healthy with a mix of fresh seasonal fruits",
+    "emoji": "\ud83c\udf4e",
+    "image": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=400&q=80",
+    "color": "#FFF3E0",
+    "productIds": ["2", "11", "8"],
+    "suggestedFrequency": "alternate",
+    "tag": "Healthy Choice"
+  },
+  {
+    "id": "set_dairy_pack",
+    "name": "Dairy Delight Set",
+    "description": "Complete dairy pack - milk, paneer, yogurt & butter",
+    "emoji": "\ud83e\udd5b",
+    "image": "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=400&q=80",
+    "color": "#E3F2FD",
+    "productIds": ["3", "9", "12", "26"],
+    "suggestedFrequency": "weekly",
+    "tag": "Protein Rich"
+  },
+  {
+    "id": "set_breakfast",
+    "name": "Breakfast Box Set",
+    "description": "Everything you need for a perfect morning breakfast",
+    "emoji": "\ud83e\udd50",
+    "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80",
+    "color": "#FFF8E1",
+    "productIds": ["3", "6", "60", "26", "2"],
+    "suggestedFrequency": "daily",
+    "tag": "Morning Pick"
+  }
+]

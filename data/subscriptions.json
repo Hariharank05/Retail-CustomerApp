@@ -1,5 +1,1 @@
-[
-  { "id": "1", "productId": "3", "productName": "Milk", "emoji": "\ud83e\udd5b", "image": "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=200&q=80", "quantity": 1, "unit": "1 litre", "frequency": "daily", "price": 60, "isActive": true, "nextDelivery": "Tomorrow, 7:00 AM" },
-  { "id": "2", "productId": "6", "productName": "Bread", "emoji": "\ud83c\udf5e", "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=200&q=80", "quantity": 1, "unit": "1 pack", "frequency": "alternate", "price": 35, "isActive": true, "nextDelivery": "Day after tomorrow, 7:00 AM" },
-  { "id": "3", "productId": "12", "productName": "Yogurt", "emoji": "\ud83e\udd63", "image": "https://images.unsplash.com/photo-1584270354949-1fba31a0b83b?auto=format&fit=crop&w=200&q=80", "quantity": 1, "unit": "500 ml", "frequency": "daily", "price": 50, "isActive": false, "nextDelivery": null }
-]
+[]

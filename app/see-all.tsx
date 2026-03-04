@@ -80,10 +80,12 @@ export default function SeeAllScreen() {
             </View>
           )}
         </View>
-        <View style={styles.deliveryRow}>
-          <Icon name="clock-outline" size={10} color={COLORS.text.muted} />
-          <Text style={styles.deliveryTime}>10 MINS</Text>
-        </View>
+        {typeof item.rating === 'number' && (
+          <View style={styles.ratingRow}>
+            <Icon name="star" size={10} color="#FFB300" />
+            <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
+          </View>
+        )}
         <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
         <Text style={styles.productUnit}>{item.unit}</Text>
         <Text style={styles.productPrice}>{'\u20B9'}{item.price}</Text>
@@ -203,8 +205,8 @@ const styles = StyleSheet.create({
   },
   qtyBtn: { padding: 4 },
   qtyText: { fontSize: 13, fontWeight: '700', color: '#FFF', minWidth: 18, textAlign: 'center' },
-  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 10, marginTop: 18 },
-  deliveryTime: { fontSize: 9, fontWeight: '700', color: COLORS.text.muted },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 10, marginTop: 18 },
+  ratingText: { fontSize: 9, fontWeight: '700', color: COLORS.text.muted },
   productName: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary, paddingHorizontal: 10, marginTop: 2, lineHeight: 16 },
   productUnit: { fontSize: 11, color: COLORS.text.muted, paddingHorizontal: 10, marginTop: 1 },
   productPrice: { fontSize: 14, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 10, paddingBottom: 10, marginTop: 2 },

@@ -23,9 +23,9 @@ import productsData from '@/data/products.json';
 import AnimatedSearchPlaceholder from '@/src/components/AnimatedSearchPlaceholder';
 import CategorySpotlightGrid, { type SpotlightItem } from '@/src/components/CategorySpotlightGrid';
 import CategoryTabs from '@/src/components/CategoryTabs';
+import DealCardsStrip, { type DealCard } from '@/src/components/DealCardsStrip';
 import FeaturedCollections, { type FeaturedCollection } from '@/src/components/FeaturedCollections';
 import OfferBanners from '@/src/components/OfferBanners';
-import OfferStrip, { type OfferCard } from '@/src/components/OfferStrip';
 
 // --- Category Grid Data (first 8 categories) ---
 const SPOTLIGHT_ITEMS: SpotlightItem[] = categoriesData.slice(0, 8).map(cat => ({
@@ -37,21 +37,50 @@ const SPOTLIGHT_ITEMS: SpotlightItem[] = categoriesData.slice(0, 8).map(cat => (
   itemCount: `${cat.productCount}+ items`,
 }));
 
-// --- Offer Cards Data ---
-const OFFER_CARDS: OfferCard[] = [
-  { id: 'oc1', emoji: '%', title: 'Enjoy FLAT \u20B950 OFF', subtitle: 'On your first order above \u20B9199', gradientColors: ['#FFFDE7', '#FFF9C4'] },
-  { id: 'oc2', emoji: '\ud83d\ude9a', title: 'FREE Delivery', subtitle: 'On all orders above \u20B9500', gradientColors: ['#E8F5E9', '#C8E6C9'] },
-  { id: 'oc3', emoji: '\ud83c\udf81', title: 'Buy 2 Get 1 Free', subtitle: 'On select dairy products', gradientColors: ['#E3F2FD', '#BBDEFB'] },
-  { id: 'oc4', emoji: '\ud83d\udcb0', title: 'Cashback \u20B9100', subtitle: 'On orders above \u20B9599', gradientColors: ['#F3E5F5', '#E1BEE7'] },
-];
+// // --- Offer Cards Data ---
+// const OFFER_CARDS: OfferCard[] = [
+//   { id: 'oc1', emoji: '%', title: 'Enjoy FLAT \u20B950 OFF', subtitle: 'On your first order above \u20B9199', gradientColors: ['#FFFDE7', '#FFF9C4'] },
+//   { id: 'oc2', emoji: '\ud83d\ude9a', title: 'FREE Delivery', subtitle: 'On all orders above \u20B9500', gradientColors: ['#E8F5E9', '#C8E6C9'] },
+//   { id: 'oc3', emoji: '\ud83c\udf81', title: 'Buy 2 Get 1 Free', subtitle: 'On select dairy products', gradientColors: ['#E3F2FD', '#BBDEFB'] },
+//   { id: 'oc4', emoji: '\ud83d\udcb0', title: 'Cashback \u20B9100', subtitle: 'On orders above \u20B9599', gradientColors: ['#F3E5F5', '#E1BEE7'] },
+// ];
+
+// // --- Deal Cards Data ---
+// const DEAL_CARDS: DealCard[] = [
+//   {
+//     id: 'dc1', title: 'Summer\nDeals', discount: 'Up to 60% OFF', badgeColor: '#E52020',
+//     backgroundColor: '#FFF8E1', categoryId: '2',
+//     images: productsData.filter(p => p.category === 'Fruits').slice(0, 4).map(p => p.image),
+//   },
+//   {
+//     id: 'dc2', title: 'Kitchen\nEssentials', discount: 'Up to 40% OFF', badgeColor: '#0C831F',
+//     backgroundColor: '#FFF8E1', categoryId: '8',
+//     images: productsData.filter(p => ['Spices', 'Oils', 'Grains'].includes(p.category)).slice(0, 4).map(p => p.image),
+//   },
+//   {
+//     id: 'dc3', title: 'Self Care &\nWellness Picks', discount: 'Up to 50% OFF', badgeColor: '#E52020',
+//     backgroundColor: '#FFF8E1', categoryId: '12',
+//     images: productsData.filter(p => p.category === 'Personal Care').slice(0, 4).map(p => p.image),
+//   },
+//   {
+//     id: 'dc4', title: 'Home\nEssentials', discount: 'Up to 35% OFF', badgeColor: '#0C831F',
+//     backgroundColor: '#FFF8E1', categoryId: '11',
+//     images: productsData.filter(p => p.category === 'Household').slice(0, 4).map(p => p.image),
+//   },
+// ];
+
+// --- Lowest Prices Products ---
+const LOWEST_PRICE_PRODUCTS = productsData
+  .filter(p => p.price >= 50 && (p.rating ?? 0) >= 4.3)
+  .slice(0, 10);
 
 // --- Featured Collections Data ---
 const FEATURED_COLLECTIONS: FeaturedCollection[] = [
-  { id: 'fc1', label: 'Breakfast Essentials', categoryId: '3', productImages: ['https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#E3F2FD' },
-  { id: 'fc2', label: 'Healthy Snacking', categoryId: '15', productImages: ['https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1563292769-4e05b684851a?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1596451190630-186aff535bf2?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#FFF3E0' },
-  { id: 'fc3', label: 'Cooking Essentials', categoryId: '8', productImages: ['https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1599909533601-aa08c8e6d2d9?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#FBE9E7' },
-  { id: 'fc4', label: 'Instant Meals', categoryId: '14', productImages: ['https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#E8F5E9' },
-  { id: 'fc5', label: 'Sweet Cravings', categoryId: '16', productImages: ['https://images.unsplash.com/photo-1481391319762-47dff72954d9?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1666190050946-b6b4a9880c19?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#EFEBE9' },
+  { id: 'fc1', label: 'Breakfast Essentials', categoryId: '3', productImages: ['https://images.unsplash.com/photo-1598373182133-52452f7691ef?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8YnJlYWR8ZW58MHx8MHx8fDA%3D', 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1585329678734-285d3adee73c?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDEwfHx8ZW58MHx8fHx8', 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#E3F2FD' },
+  { id: 'fc2', label: 'Healthy Snacking', categoryId: '15', productImages: ['https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1573555657105-47a0bb37c3ea?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8Y2FzaGV3fGVufDB8fDB8fHww', 'https://images.unsplash.com/photo-1615485925933-379c8b6ad03c?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8cGlzdGFjaGlvfGVufDB8fDB8fHww', 'https://plus.unsplash.com/premium_photo-1669205434519-a042ba09fbdd?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cmFpc2luc3xlbnwwfHwwfHx8MA%3D%3D'], backgroundColor: '#FFF3E0' },
+  { id: 'fc3', label: 'Cooking Essentials', categoryId: '8', productImages: ['https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=200&q=80', 'https://media.istockphoto.com/id/1158646949/photo/garam-masala-powder.webp?a=1&b=1&s=612x612&w=0&k=20&c=g9unGfCgmxlFvBLEXcwObtU22xdtDs2jISXViTPspBY='], backgroundColor: '#FBE9E7' },
+  { id: 'fc4', label: 'Instant Products', categoryId: '14', productImages: ['https://images.unsplash.com/photo-1669630127142-aa17fc8cae5b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDJ8fHxlbnwwfHx8fHw%3D', 'https://images.unsplash.com/photo-1598720290281-9f26ae6d6f81?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'https://media.istockphoto.com/id/1219166150/photo/variation-of-uncooked-pasta.webp?a=1&b=1&s=612x612&w=0&k=20&c=RHZCGXwD2w-9tRsxv6zkodv3AyZKMZDdgdU-om214oo=', 'https://images.unsplash.com/photo-1646953568310-8def6eb5a317?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDMyfHx8ZW58MHx8fHx8'], backgroundColor: '#E8F5E9' },
+  { id: 'fc5', label: 'Sweet Cravings', categoryId: '16', productImages: ['https://images.unsplash.com/photo-1636743715220-d8f8dd900b87?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YnJvd25pZXxlbnwwfHwwfHx8MA%3D%3Dt=crop&w=200&q=80', 'https://images.unsplash.com/photo-1732989692857-a3dcd0374f6f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE5fHx8ZW58MHx8fHx8', 'https://images.unsplash.com/photo-1575377427642-087cf684f29d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8ZGFyayUyMGNob2NvbGF0ZXxlbnwwfHwwfHx8MA%3D%3D', 'https://media.istockphoto.com/id/1164411161/photo/ice-cream.webp?a=1&b=1&s=612x612&w=0&k=20&c=GH3MfDPAiDNAGmGgrSUOKXU4FJXr87qDqA1aI5c8nl4='], backgroundColor: '#EFEBE9' },
   { id: 'fc6', label: 'Clean & Fresh Home', categoryId: '11', productImages: ['https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1584813470613-5b1c1cad3d69?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=200&q=80', 'https://images.unsplash.com/photo-1584556812952-905ffd0c611a?auto=format&fit=crop&w=200&q=80'], backgroundColor: '#E0F2F1' },
 ];
 
@@ -90,10 +119,12 @@ function ProductCard({ product }: { product: any }) {
           </View>
         )}
       </View>
-      <View style={styles.deliveryRow}>
-        <Icon name="clock-outline" size={10} color={COLORS.text.muted} />
-        <Text style={styles.deliveryTime}>10 MINS</Text>
-      </View>
+      {typeof product.rating === 'number' && (
+        <View style={styles.ratingRow}>
+          <Icon name="star" size={10} color="#FFB300" />
+          <Text style={styles.ratingText}>{product.rating.toFixed(1)}</Text>
+        </View>
+      )}
       <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
       <Text style={styles.productUnit}>{product.unit}</Text>
       <Text style={styles.productPrice}>{'\u20B9'}{product.price}</Text>
@@ -126,8 +157,18 @@ export default function HomeScreen() {
     router.push({ pathname: '/category', params: { id: collection.categoryId, name: cat?.name || collection.label } });
   };
 
+  const handleDealPress = (deal: DealCard) => {
+    const cat = categoriesData.find(c => c.id === deal.categoryId);
+    router.push({ pathname: '/category', params: { id: deal.categoryId, name: cat?.name || deal.title } });
+  };
+
+  const handleLowestPriceProduct = (product: any) => {
+    router.push({ pathname: '/product-detail', params: { id: product.id } });
+  };
+
   const bestsellers = productsData.filter(p => (p.rating ?? 0) >= 4.4).slice(0, 12);
   const freshPicks = productsData.filter(p => ['Vegetables', 'Fruits', 'Dairy'].includes(p.category)).slice(0, 10);
+  const coldDrinks = productsData.filter(p => p.category === 'Beverages').slice(0, 8);
 
   return (
     <View style={styles.safe}>
@@ -139,8 +180,8 @@ export default function HomeScreen() {
           <SafeAreaView edges={['top']} style={{ backgroundColor: 'transparent' }}>
             <View style={styles.headerTop}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.brandLabel}>Soruban in</Text>
-                <Text style={styles.deliveryTitle}>15 minutes</Text>
+                <Text style={styles.brandLabel}>Fresh Mart in</Text>
+                {/* <Text style={styles.deliveryTitle}>15 minutes</Text> */}
                 <TouchableOpacity style={styles.locationRow} onPress={() => router.push('/store-select')}>
                   <Text style={styles.locationText}>{user?.address || 'Tamil Nadu, 641107, India'}</Text>
                   <Icon name="chevron-down" size={14} color={COLORS.headerText} />
@@ -184,24 +225,10 @@ export default function HomeScreen() {
         {/* ===== HERO BANNER CAROUSEL ===== */}
         <OfferBanners />
 
-        {/* ===== CATEGORY SPOTLIGHT GRID ===== */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Grocery & Kitchen</Text>
-            <TouchableOpacity onPress={() => router.push({ pathname: '/see-all', params: { title: 'All Categories', type: 'categories' } })}>
-              <Text style={styles.seeAll}>see all</Text>
-            </TouchableOpacity>
-          </View>
-          <CategorySpotlightGrid
-            items={SPOTLIGHT_ITEMS}
-            onPressItem={handleSpotlightPress}
-          />
-        </View>
-
-        {/* ===== OFFER STRIP ===== */}
-        <View style={styles.section}>
-          <OfferStrip offers={OFFER_CARDS} />
-        </View>
+        {/* ===== DEAL CARDS STRIP ===== */}
+        {/* <View style={styles.section}>
+          <DealCardsStrip deals={DEAL_CARDS} onPressDeal={handleDealPress} />
+        </View> */}
 
         {/* ===== BESTSELLERS ===== */}
         <View style={styles.section}>
@@ -220,6 +247,25 @@ export default function HomeScreen() {
             renderItem={({ item }) => <ProductCard product={item} />}
           />
         </View>
+
+        {/* ===== CATEGORY SPOTLIGHT GRID ===== */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Grocery & Kitchen</Text>
+            <TouchableOpacity onPress={() => router.push({ pathname: '/see-all', params: { title: 'All Categories', type: 'categories' } })}>
+              <Text style={styles.seeAll}>see all</Text>
+            </TouchableOpacity>
+          </View>
+          <CategorySpotlightGrid
+            items={SPOTLIGHT_ITEMS}
+            onPressItem={handleSpotlightPress}
+          />
+        </View>
+
+        {/* ===== OFFER STRIP ===== */}
+        {/* <View style={styles.section}>
+          <OfferStrip offers={OFFER_CARDS} />
+        </View> */}
 
         {/* ===== FEATURED COLLECTIONS ===== */}
         <View style={styles.section}>
@@ -245,10 +291,28 @@ export default function HomeScreen() {
           />
         </View>
 
+        {/* ===== COLD DRINKS & JUICES ===== */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Cold Drinks & Juices</Text>
+            <TouchableOpacity onPress={() => router.push({ pathname: '/category', params: { id: '6', name: 'Beverages' } })}>
+              <Text style={styles.seeAll}>see all</Text>
+            </TouchableOpacity>
+          </View>
+          <FlatList
+            data={coldDrinks}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={i => i.id}
+            contentContainerStyle={{ paddingLeft: SPACING.base, gap: 10 }}
+            renderItem={({ item }) => <ProductCard product={item} />}
+          />
+        </View>
+
         {/* ===== SUBSCRIPTION BANNER ===== */}
         <TouchableOpacity style={styles.subscriptionBanner} onPress={() => router.push('/subscription')} activeOpacity={0.9}>
           <LinearGradient colors={COLORS.gradient.primary} style={styles.subGrad}>
-            <Text style={styles.subIcon}>{'\ud83d\udcc5'}</Text>
+            {/* <Text style={styles.subIcon}>{'\ud83d\udcc5'}</Text> */}
             <View style={{ flex: 1, marginLeft: 14 }}>
               <Text style={styles.subTitle}>Daily Subscriptions</Text>
               <Text style={styles.subDesc}>Auto-order milk, bread & essentials every morning</Text>
@@ -409,8 +473,8 @@ const styles = StyleSheet.create({
   },
   qtyBtn: { padding: 4 },
   qtyText: { fontSize: 13, fontWeight: '700', color: '#FFF', minWidth: 18, textAlign: 'center' },
-  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 10, marginTop: 18 },
-  deliveryTime: { fontSize: 9, fontWeight: '700', color: COLORS.text.muted },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 10, marginTop: 18 },
+  ratingText: { fontSize: 9, fontWeight: '700', color: COLORS.text.muted },
   productName: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary, paddingHorizontal: 10, marginTop: 3, lineHeight: 16 },
   productUnit: { fontSize: 11, color: COLORS.text.muted, paddingHorizontal: 10, marginTop: 1 },
   productPrice: { fontSize: 14, fontWeight: '800', color: COLORS.text.primary, paddingHorizontal: 10, paddingBottom: 12, marginTop: 3 },

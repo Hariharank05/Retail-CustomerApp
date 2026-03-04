@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { CartItem, Order, OrderTimeline, Product, User } from '@/types';
+import type { CartItem, Order, OrderTimeline, Product, Quotation, Subscription, User } from '@/types';
 import ordersSeedData from '@/data/orders.json';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsSeedData from '@/data/products.json';
@@ -8,6 +8,8 @@ const ORDERS_KEY = '@json_orders';
 const CART_KEY = '@json_cart';
 const USERS_KEY = '@json_users';
 const PRODUCTS_KEY = '@json_products';
+const SUBSCRIPTIONS_KEY = '@json_subscriptions';
+const QUOTATIONS_KEY = '@json_quotations';
 
 export interface CartStorageState {
   cartItems: CartItem[];
@@ -115,6 +117,51 @@ export async function loadOrders(): Promise<Order[]> {
 
 export async function saveOrders(orders: Order[]): Promise<void> {
   await writeJson(ORDERS_KEY, orders);
+}
+
+export async function loadSubscriptions(): Promise<Subscription[]> {
+  const stored = await readJson<any[]>(SUBSCRIPTIONS_KEY);
+  if (!Array.isArray(stored)) return [];
+
+  // Migrate old single-product subscriptions to set format
+  return stored.map(s => {
+    if (s.items && Array.isArray(s.items)) return s as Subscription;
+    // Old format: wrap single product as a set
+    return {
+      id: s.id,
+      setId: 'set_custom_migrated',
+      setName: s.productName || 'Custom Subscription',
+      setEmoji: s.emoji || '\ud83d\udce6',
+      setImage: s.image,
+      items: [{
+        productId: s.productId,
+        productName: s.productName,
+        emoji: s.emoji,
+        image: s.image,
+        quantity: s.quantity || 1,
+        unit: s.unit,
+        price: s.price,
+      }],
+      frequency: s.frequency,
+      totalPrice: s.price * (s.quantity || 1),
+      isActive: s.isActive,
+      nextDelivery: s.nextDelivery,
+    } as Subscription;
+  });
+}
+
+export async function saveSubscriptions(subs: Subscription[]): Promise<void> {
+  await writeJson(SUBSCRIPTIONS_KEY, subs);
+}
+
+export async function loadQuotations(): Promise<Quotation[]> {
+  const stored = await readJson<Quotation[]>(QUOTATIONS_KEY);
+  if (Array.isArray(stored)) return stored;
+  return [];
+}
+
+export async function saveQuotations(quotations: Quotation[]): Promise<void> {
+  await writeJson(QUOTATIONS_KEY, quotations);
 }
 
 function getSlotLabel(slotId: string | null): string {

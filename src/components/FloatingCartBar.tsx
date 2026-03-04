@@ -1,19 +1,20 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
-import { COLORS, RADIUS, SHADOW, SPACING } from '@/src/utils/theme';
+import { COLORS, RADIUS, SHADOW } from '@/src/utils/theme';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
-const BAR_MARGIN = 24;
+const BAR_MARGIN = 16;
 
 interface Props {
   itemCount: number;
   totalAmount: number;
   onPress: () => void;
   visible: boolean;
+  firstItemImage?: string;
 }
 
-export default function FloatingCartBar({ itemCount, totalAmount, onPress, visible }: Props) {
+export default function FloatingCartBar({ itemCount, totalAmount, onPress, visible, firstItemImage }: Props) {
   const slideAnim = useRef(new Animated.Value(100)).current;
 
   useEffect(() => {
@@ -35,16 +36,27 @@ export default function FloatingCartBar({ itemCount, totalAmount, onPress, visib
       ]}
     >
       <TouchableOpacity style={styles.bar} activeOpacity={0.9} onPress={onPress}>
-        <View style={styles.left}>
-          <Icon name="cart" size={16} color="#FFF" />
-          <Text style={styles.itemText}>
-            {itemCount} {itemCount === 1 ? 'item' : 'items'} | {'\u20B9'}{totalAmount}
+        {/* Product thumbnail */}
+        <View style={styles.imageWrapper}>
+          {firstItemImage ? (
+            <Image source={{ uri: firstItemImage }} style={styles.productImage} />
+          ) : (
+            <View style={styles.imagePlaceholder}>
+              <Icon name="cart" size={20} color={COLORS.primary} />
+            </View>
+          )}
+        </View>
+
+        {/* View cart text */}
+        <View style={styles.textSection}>
+          <Text style={styles.viewCartText}>View cart</Text>
+          <Text style={styles.itemCountText}>
+            {itemCount} {itemCount === 1 ? 'item' : 'items'}
           </Text>
         </View>
-        <View style={styles.right}>
-          <Text style={styles.viewText}>View cart</Text>
-          <Icon name="chevron-right" size={16} color="#FFF" />
-        </View>
+
+        {/* Chevron */}
+        <Icon name="chevron-right" size={24} color="#FFF" />
       </TouchableOpacity>
     </Animated.View>
   );
@@ -64,28 +76,46 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
+    paddingLeft: 10,
+    paddingRight: 16,
+    gap: 12,
   },
-  left: {
-    flexDirection: 'row',
+  imageWrapper: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFF',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
-  itemText: {
+  productImage: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    resizeMode: 'cover',
+  },
+  imagePlaceholder: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textSection: {
+    flex: 1,
+  },
+  viewCartText: {
     color: '#FFF',
-    fontSize: 13,
+    fontSize: 16,
     fontWeight: '700',
   },
-  right: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-  },
-  viewText: {
-    color: '#FFF',
+  itemCountText: {
+    color: 'rgba(255,255,255,0.8)',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
+    marginTop: 1,
   },
 });

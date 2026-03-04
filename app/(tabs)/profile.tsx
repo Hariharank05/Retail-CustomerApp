@@ -12,13 +12,13 @@ import { useAuth } from '@/context/AuthContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const MENU_ITEMS = [
-  { icon: 'map-marker-outline', label: 'My Addresses', color: '#1B5E20', route: null },
+  { icon: 'map-marker-outline', label: 'My Addresses', color: '#1B5E20', route: '/my-addresses' },
   { icon: 'wallet-outline', label: 'Wallet', color: '#00796B', route: '/wallet' },
   { icon: 'calendar-clock', label: 'Subscriptions', color: '#4527A0', route: '/subscription' },
   { icon: 'bell-outline', label: 'Notifications', color: '#E65100', route: '/notifications' },
-  { icon: 'translate', label: 'Language', color: '#1565C0', route: null },
-  { icon: 'help-circle-outline', label: 'Help & Support', color: '#00796B', route: null },
-  { icon: 'information-outline', label: 'About FreshMart', color: '#4527A0', route: null },
+  { icon: 'translate', label: 'Language', color: '#1565C0', route: '/language' },
+  { icon: 'help-circle-outline', label: 'Help & Support', color: '#00796B', route: '/help-support' },
+  { icon: 'information-outline', label: 'About FreshMart', color: '#4527A0', route: '/about-freshmart' },
 ];
 
 export default function ProfileScreen() {

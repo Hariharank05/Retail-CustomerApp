@@ -9,12 +9,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { CartProvider, useCart } from '@/context/CartContext';
 import { AppProvider } from '@/context/AppContext';
+import { SubscriptionProvider } from '@/context/SubscriptionContext';
+import { QuotationProvider } from '@/context/QuotationContext';
 import { COLORS } from '@/src/utils/theme';
 import FloatingCartBar from '@/src/components/FloatingCartBar';
 
 function RootLayoutNav() {
   const { isLoading, isAuthenticated } = useAuth();
-  const { getItemCount, getTotal, clearCart } = useCart();
+  const { cartItems, getItemCount, getTotal, clearCart } = useCart();
   const segments = useSegments();
   const router = useRouter();
   const cartCount = getItemCount();
@@ -56,16 +58,24 @@ function RootLayoutNav() {
         <Stack.Screen name="see-all" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="subscription" />
+        <Stack.Screen name="subscription-manage" />
         <Stack.Screen name="checkout" />
         <Stack.Screen name="order-detail" />
         <Stack.Screen name="order-tracking" />
         <Stack.Screen name="wallet" />
+        <Stack.Screen name="my-addresses" />
+        <Stack.Screen name="language" />
+        <Stack.Screen name="help-support" />
+        <Stack.Screen name="about-freshmart" />
+        <Stack.Screen name="quotation-list" />
+        <Stack.Screen name="quotation-detail" />
       </Stack>
       <FloatingCartBar
         itemCount={cartCount}
         totalAmount={getTotal()}
         onPress={() => router.push('/(tabs)/cart')}
         visible={isAuthenticated && !inAuthGroup && !inCartTab && !inCheckout && cartCount > 0}
+        firstItemImage={cartItems.length > 0 ? cartItems[0].image : undefined}
       />
       <StatusBar style="dark" translucent={true} backgroundColor="transparent" />
     </>
@@ -78,7 +88,11 @@ export default function RootLayout() {
       <AuthProvider>
         <AppProvider>
           <CartProvider>
-            <RootLayoutNav />
+            <SubscriptionProvider>
+              <QuotationProvider>
+                <RootLayoutNav />
+              </QuotationProvider>
+            </SubscriptionProvider>
           </CartProvider>
         </AppProvider>
       </AuthProvider>
