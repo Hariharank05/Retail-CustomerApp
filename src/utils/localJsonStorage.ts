@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { CartItem, Order, OrderTimeline, Product, Quotation, Subscription, User } from '@/types';
+import type { CartItem, Order, OrderTimeline, OrderType, Product, Quotation, Subscription, User } from '@/types';
 import ordersSeedData from '@/data/orders.json';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsSeedData from '@/data/products.json';
@@ -14,6 +14,7 @@ const QUOTATIONS_KEY = '@json_quotations';
 export interface CartStorageState {
   cartItems: CartItem[];
   selectedSlot: string | null;
+  orderType: OrderType;
   couponCode: string;
   discount: number;
 }
@@ -21,6 +22,7 @@ export interface CartStorageState {
 const DEFAULT_CART_STATE: CartStorageState = {
   cartItems: [],
   selectedSlot: null,
+  orderType: 'delivery',
   couponCode: '',
   discount: 0,
 };
@@ -51,6 +53,7 @@ export async function loadCartState(): Promise<CartStorageState> {
   return {
     cartItems: Array.isArray(stored.cartItems) ? stored.cartItems : [],
     selectedSlot: stored.selectedSlot ?? null,
+    orderType: stored.orderType || 'delivery',
     couponCode: stored.couponCode ?? '',
     discount: typeof stored.discount === 'number' ? stored.discount : 0,
   };
@@ -170,8 +173,44 @@ function getSlotLabel(slotId: string | null): string {
   return slot?.label ?? slotId;
 }
 
-function buildTimeline(createdAt: Date): OrderTimeline[] {
+function buildTimeline(createdAt: Date, orderType: OrderType = 'delivery'): OrderTimeline[] {
   const placed = createdAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+  if (orderType === 'pickup') {
+    return [
+      {
+        status: 'Order Placed',
+        time: placed,
+        description: 'Your order has been placed successfully',
+        completed: true,
+      },
+      {
+        status: 'Confirmed',
+        time: '',
+        description: 'Store will confirm your order shortly',
+        completed: false,
+      },
+      {
+        status: 'Preparing',
+        time: '',
+        description: 'Store is preparing your items',
+        completed: false,
+      },
+      {
+        status: 'Ready for Pickup',
+        time: '',
+        description: 'Your order is ready for collection at the store',
+        completed: false,
+      },
+      {
+        status: 'Collected',
+        time: '',
+        description: 'Order collected from store',
+        completed: false,
+      },
+    ];
+  }
+
   return [
     {
       status: 'Order Placed',
@@ -214,6 +253,7 @@ export async function createAndStoreOrder(input: {
   couponCode?: string;
   selectedSlot: string | null;
   address?: string;
+  orderType?: OrderType;
 }): Promise<Order> {
   const existing = await loadOrders();
   const maxNumeric = existing.reduce((max, order) => {
@@ -226,6 +266,8 @@ export async function createAndStoreOrder(input: {
   const now = new Date();
   const nextId = `ORD${maxNumeric + 1}`;
   const total = input.subtotal + input.deliveryFee - input.discount;
+
+  const isPickup = input.orderType === 'pickup';
 
   const order: Order = {
     id: nextId,
@@ -246,11 +288,12 @@ export async function createAndStoreOrder(input: {
     deliveryFee: input.deliveryFee,
     discount: input.discount,
     couponCode: input.couponCode || undefined,
+    orderType: input.orderType || 'delivery',
     deliverySlot: getSlotLabel(input.selectedSlot),
-    deliveryAddress: input.address || '42, Anna Nagar, Coimbatore',
+    deliveryAddress: isPickup ? 'Fresh & More, Main Street, Coimbatore' : (input.address || '42, Anna Nagar, Coimbatore'),
     createdAt: now.toISOString(),
-    estimatedDelivery: '25-30 min',
-    timeline: buildTimeline(now),
+    estimatedDelivery: isPickup ? '15-20 min' : '25-30 min',
+    timeline: buildTimeline(now, input.orderType),
   };
 
   await saveOrders([order, ...existing]);

@@ -95,7 +95,14 @@ export default function OrdersScreen() {
               >
                 <View style={styles.orderTop}>
                   <View>
-                    <Text style={styles.orderId}>#{order.id}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Text style={styles.orderId}>#{order.id}</Text>
+                      {order.orderType === 'pickup' && (
+                        <View style={styles.pickupBadge}>
+                          <Text style={styles.pickupBadgeText}>PICKUP</Text>
+                        </View>
+                      )}
+                    </View>
                     <Text style={styles.orderStore}>{order.store}</Text>
                   </View>
                   <View style={[styles.statusPill, { backgroundColor: statusColor + '18' }]}>
@@ -150,6 +157,8 @@ const styles = StyleSheet.create({
     marginBottom: 12, ...SHADOW.sm,
   },
   orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
+  pickupBadge: { backgroundColor: '#E3F2FD', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 },
+  pickupBadgeText: { fontSize: 9, fontWeight: '800', color: '#1565C0' },
   orderId: { fontSize: 15, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },
   orderStore: { fontSize: 13, color: COLORS.text.secondary },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },

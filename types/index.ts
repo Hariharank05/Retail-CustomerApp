@@ -68,6 +68,8 @@ export interface Coupon {
   description?: string;
 }
 
+export type OrderType = 'delivery' | 'pickup';
+
 export interface Order {
   id: string;
   items: OrderItem[];
@@ -79,6 +81,7 @@ export interface Order {
   deliveryFee: number;
   discount: number;
   couponCode?: string;
+  orderType?: OrderType;
   deliverySlot: string;
   deliveryAddress: string;
   createdAt: string;

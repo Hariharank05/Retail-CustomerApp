@@ -56,6 +56,7 @@ export default function OrderDetailScreen() {
     );
   }
 
+  const isPickup = order.orderType === 'pickup';
   const statusConf = STATUS_CONFIG[order.status] || STATUS_CONFIG.confirmed;
   const timeline = order.timeline || [];
   const formatDate = (dateStr: string) => {
@@ -81,7 +82,14 @@ export default function OrderDetailScreen() {
             <Text style={[styles.statusTitle, { color: statusConf.color }]}>
               {order.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
             </Text>
-            <Text style={styles.statusDate}>{formatDate(order.createdAt)}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+              <Text style={styles.statusDate}>{formatDate(order.createdAt)}</Text>
+              {isPickup && (
+                <View style={{ backgroundColor: '#E3F2FD', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '700', color: '#1565C0' }}>PICKUP</Text>
+                </View>
+              )}
+            </View>
           </View>
           {(order.status === 'out_for_delivery' || order.status === 'preparing') && (
             <TouchableOpacity
@@ -101,7 +109,7 @@ export default function OrderDetailScreen() {
             <Icon name="store" size={22} color={COLORS.primary} />
             <View style={{ marginLeft: 10 }}>
               <Text style={styles.storeName}>{order.store}</Text>
-              <Text style={styles.storeSlot}>{order.deliverySlot} delivery</Text>
+              <Text style={styles.storeSlot}>{order.deliverySlot} {isPickup ? 'pickup' : 'delivery'}</Text>
             </View>
           </View>
         </View>
@@ -128,17 +136,17 @@ export default function OrderDetailScreen() {
           })}
         </View>
 
-        {/* Delivery Address */}
+        {/* Delivery Address / Pickup Store */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Delivery Address</Text>
+          <Text style={styles.sectionTitle}>{isPickup ? 'Pickup Store' : 'Delivery Address'}</Text>
           <View style={styles.addressCard}>
-            <Icon name="map-marker" size={18} color={COLORS.primary} />
+            <Icon name={isPickup ? 'store' : 'map-marker'} size={18} color={COLORS.primary} />
             <Text style={styles.addressText}>{order.deliveryAddress}</Text>
           </View>
         </View>
 
-        {/* Delivery Partner */}
-        {order.deliveryPartner && (
+        {/* Delivery Partner (hidden for pickup orders) */}
+        {!isPickup && order.deliveryPartner && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Delivery Partner</Text>
             <View style={styles.partnerCard}>

@@ -20,6 +20,7 @@ export default function CheckoutScreen() {
   const { user } = useAuth();
   const {
     cartItems, selectedSlot, setSelectedSlot,
+    orderType, setOrderType,
     couponCode, discount, getSubtotal, getDeliveryFee, getTotal,
     getItemCount, clearCart, applyCoupon,
   } = useCart();
@@ -52,7 +53,10 @@ export default function CheckoutScreen() {
 
   const handlePlaceOrder = async () => {
     if (!selectedSlot) {
-      Alert.alert('Select Delivery Slot', 'Please choose a delivery time slot.');
+      Alert.alert(
+        orderType === 'pickup' ? 'Select Pickup Slot' : 'Select Delivery Slot',
+        orderType === 'pickup' ? 'Please choose a pickup time slot.' : 'Please choose a delivery time slot.'
+      );
       return;
     }
 
@@ -64,11 +68,14 @@ export default function CheckoutScreen() {
       couponCode,
       selectedSlot,
       address: user?.address,
+      orderType,
     });
 
     Alert.alert(
       'Order Placed!',
-      `Your order of ${getItemCount()} items totaling \u20B9${total} has been placed successfully!`,
+      orderType === 'pickup'
+        ? `Your pickup order of ${getItemCount()} items totaling \u20B9${total} has been placed! Collect from store when ready.`
+        : `Your order of ${getItemCount()} items totaling \u20B9${total} has been placed successfully!`,
       [{
         text: 'OK',
         onPress: () => {
@@ -97,7 +104,10 @@ export default function CheckoutScreen() {
 
   const handleRequestQuote = () => {
     if (!selectedSlot) {
-      Alert.alert('Select Delivery Slot', 'Please choose a delivery time slot.');
+      Alert.alert(
+        orderType === 'pickup' ? 'Select Pickup Slot' : 'Select Delivery Slot',
+        orderType === 'pickup' ? 'Please choose a pickup time slot.' : 'Please choose a delivery time slot.'
+      );
       return;
     }
 
@@ -164,19 +174,55 @@ export default function CheckoutScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        {/* Delivery Address */}
+        {/* Order Type Toggle */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Icon name="map-marker" size={20} color={COLORS.primary} />
-            <Text style={styles.sectionTitle}>Delivery Address</Text>
+            <Icon name="swap-horizontal" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>Order Type</Text>
+          </View>
+          <View style={styles.orderTypeRow}>
+            <TouchableOpacity
+              style={[styles.orderTypeCard, orderType === 'delivery' && styles.orderTypeSelected]}
+              onPress={() => setOrderType('delivery')}
+            >
+              <Icon name="truck-delivery-outline" size={24} color={orderType === 'delivery' ? COLORS.primary : COLORS.text.muted} />
+              <Text style={[styles.orderTypeLabel, orderType === 'delivery' && styles.orderTypeLabelSelected]}>Home Delivery</Text>
+              <Text style={styles.orderTypeSub}>Delivered to your door</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.orderTypeCard, orderType === 'pickup' && styles.orderTypeSelected]}
+              onPress={() => setOrderType('pickup')}
+            >
+              <Icon name="store-outline" size={24} color={orderType === 'pickup' ? COLORS.primary : COLORS.text.muted} />
+              <Text style={[styles.orderTypeLabel, orderType === 'pickup' && styles.orderTypeLabelSelected]}>Shop Pickup</Text>
+              <Text style={styles.orderTypeSub}>Collect from store</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Delivery Address / Pickup Store */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Icon name={orderType === 'pickup' ? 'store' : 'map-marker'} size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>{orderType === 'pickup' ? 'Pickup Store' : 'Delivery Address'}</Text>
           </View>
           <View style={styles.addressCard}>
             <View style={styles.addressRow}>
-              <Icon name="home-outline" size={18} color={COLORS.text.secondary} />
+              <Icon name={orderType === 'pickup' ? 'store-outline' : 'home-outline'} size={18} color={COLORS.text.secondary} />
               <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={styles.addressName}>{user?.name || 'Customer'}</Text>
-                <Text style={styles.addressText}>{user?.address || '42, Anna Nagar, Coimbatore'}</Text>
-                <Text style={styles.addressPhone}>{user?.phone || '9876543210'}</Text>
+                {orderType === 'pickup' ? (
+                  <>
+                    <Text style={styles.addressName}>Fresh & More</Text>
+                    <Text style={styles.addressText}>Main Street, Coimbatore</Text>
+                    <Text style={styles.addressPhone}>Open: 8AM - 9PM</Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.addressName}>{user?.name || 'Customer'}</Text>
+                    <Text style={styles.addressText}>{user?.address || '42, Anna Nagar, Coimbatore'}</Text>
+                    <Text style={styles.addressPhone}>{user?.phone || '9876543210'}</Text>
+                  </>
+                )}
               </View>
             </View>
           </View>
@@ -212,11 +258,11 @@ export default function CheckoutScreen() {
           })}
         </View>
 
-        {/* Delivery Slot */}
+        {/* Delivery / Pickup Slot */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Icon name="clock-outline" size={20} color={COLORS.primary} />
-            <Text style={styles.sectionTitle}>Delivery Slot</Text>
+            <Text style={styles.sectionTitle}>{orderType === 'pickup' ? 'Pickup Slot' : 'Delivery Slot'}</Text>
           </View>
           <View style={styles.slotGrid}>
             {deliverySlotsData.map(slot => (
@@ -401,6 +447,17 @@ const styles = StyleSheet.create({
   section: { marginBottom: 20 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary },
+
+  orderTypeRow: { flexDirection: 'row', gap: 10 },
+  orderTypeCard: {
+    flex: 1, backgroundColor: '#FFF', borderRadius: RADIUS.lg,
+    padding: SPACING.md, alignItems: 'center',
+    borderWidth: 1.5, borderColor: COLORS.border,
+  },
+  orderTypeSelected: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
+  orderTypeLabel: { fontSize: 13, fontWeight: '700', color: COLORS.text.primary, marginTop: 6 },
+  orderTypeLabelSelected: { color: COLORS.primary },
+  orderTypeSub: { fontSize: 11, color: COLORS.text.muted, marginTop: 2, textAlign: 'center' },
 
   addressCard: {
     backgroundColor: '#FFF', borderRadius: RADIUS.lg,
