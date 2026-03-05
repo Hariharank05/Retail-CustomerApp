@@ -1,5 +1,5 @@
 // app/_layout.tsx - Root layout with providers and auth redirect
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
@@ -21,16 +21,26 @@ function RootLayoutNav() {
   const router = useRouter();
   const cartCount = getItemCount();
 
+  const hasNavigated = useRef(false);
+
   useEffect(() => {
     if (isLoading) return;
 
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!isAuthenticated && !inAuthGroup) {
-      clearCart();
-      router.replace('/(auth)' as any);
+      if (!hasNavigated.current) {
+        hasNavigated.current = true;
+        clearCart();
+        router.replace('/(auth)' as any);
+      }
     } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/(tabs)' as any);
+      if (!hasNavigated.current) {
+        hasNavigated.current = true;
+        router.replace('/(tabs)' as any);
+      }
+    } else {
+      hasNavigated.current = false;
     }
   }, [isAuthenticated, isLoading, segments]);
 

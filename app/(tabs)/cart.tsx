@@ -9,16 +9,22 @@ import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
+import productsData from '@/data/products.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function CartScreen() {
   const router = useRouter();
   const {
-    cartItems, updateQuantity, removeFromCart,
+    cartItems, addToCart, updateQuantity, removeFromCart,
     getSubtotal, getTotal, getDeliveryFee,
     applyCoupon, couponCode, discount, selectedSlot, setSelectedSlot,
   } = useCart();
+
+  const cartItemIds = cartItems.map(i => i.id);
+  const suggestProducts = productsData
+    .filter(p => !cartItemIds.includes(p.id) && p.price != null && !p.priceOnRequest)
+    .slice(0, 3);
 
   const [couponInput, setCouponInput] = useState('');
   const [couponMsg, setCouponMsg] = useState('');
@@ -93,16 +99,12 @@ export default function CartScreen() {
           <Text style={styles.suggestTitle}>You might also like</Text>
           <Text style={styles.suggestSub}>Based on your cart items</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {[
-              { name: 'Butter', image: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=400&q=80', price: 50 },
-              { name: 'Jam', image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80', price: 80 },
-              { name: 'Eggs', image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=400&q=80', price: 90 },
-            ].map(p => (
-              <TouchableOpacity key={p.name} style={styles.suggestCard}>
+            {suggestProducts.map(p => (
+              <TouchableOpacity key={p.id} style={styles.suggestCard}>
                 <Image source={{ uri: p.image }} style={styles.suggestImage} />
                 <Text style={styles.suggestName}>{p.name}</Text>
                 <Text style={styles.suggestPrice}>{'\u20B9'}{p.price}</Text>
-                <TouchableOpacity style={styles.suggestAddBtn}>
+                <TouchableOpacity style={styles.suggestAddBtn} onPress={() => addToCart(p as any)}>
                   <Text style={styles.suggestAddText}>ADD</Text>
                 </TouchableOpacity>
               </TouchableOpacity>
