@@ -26,7 +26,7 @@ export default function ProfileScreen() {
   const { user, logout } = useAuth();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}

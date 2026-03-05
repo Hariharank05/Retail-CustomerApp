@@ -1,21 +1,21 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, RADIUS, SHADOW } from '@/src/utils/theme';
 
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const BAR_MARGIN = 48;
+const IMG_SIZE = 36;
+const OVERLAP = 12;
 
 interface Props {
   itemCount: number;
   totalAmount: number;
   onPress: () => void;
   visible: boolean;
-  firstItemImage?: string;
+  cartImages: string[];
 }
 
-export default function FloatingCartBar({ itemCount, totalAmount, onPress, visible, firstItemImage }: Props) {
+export default function FloatingCartBar({ itemCount, totalAmount, onPress, visible, cartImages }: Props) {
   const insets = useSafeAreaInsets();
   const slideAnim = useRef(new Animated.Value(100)).current;
 
@@ -30,6 +30,9 @@ export default function FloatingCartBar({ itemCount, totalAmount, onPress, visib
 
   if (!visible) return null;
 
+  const images = cartImages.slice(-3);
+  const stackWidth = images.length > 0 ? IMG_SIZE + (images.length - 1) * (IMG_SIZE - OVERLAP) : 0;
+
   return (
     <Animated.View
       style={[
@@ -38,27 +41,28 @@ export default function FloatingCartBar({ itemCount, totalAmount, onPress, visib
       ]}
     >
       <TouchableOpacity style={styles.bar} activeOpacity={0.9} onPress={onPress}>
-        {/* Product thumbnail */}
-        <View style={styles.imageWrapper}>
-          {firstItemImage ? (
-            <Image source={{ uri: firstItemImage }} style={styles.productImage} />
-          ) : (
-            <View style={styles.imagePlaceholder}>
-              <Icon name="cart" size={20} color={COLORS.primary} />
-            </View>
-          )}
+        {/* Stacked product images */}
+        <View style={[styles.imagesStack, { width: stackWidth }]}>
+          {images.map((img, i) => (
+            <Image
+              key={i}
+              source={{ uri: img }}
+              style={[
+                styles.stackImage,
+                { left: i * (IMG_SIZE - OVERLAP), zIndex: images.length - i },
+              ]}
+            />
+          ))}
         </View>
 
-        {/* View cart text */}
-        <View style={styles.textSection}>
+        {/* Text column: View cart on top, items below */}
+        <View style={styles.textCol}>
           <Text style={styles.viewCartText}>View cart</Text>
-          <Text style={styles.itemCountText}>
-            {itemCount} {itemCount === 1 ? 'item' : 'items'}
-          </Text>
+          <Text style={styles.itemCountText}>{itemCount} {itemCount === 1 ? 'item' : 'items'}</Text>
         </View>
 
-        {/* Chevron */}
-        <Icon name="chevron-right" size={24} color="#FFF" />
+        {/* Arrow */}
+        <Icon name="chevron-right" size={20} color="#FFF" />
       </TouchableOpacity>
     </Animated.View>
   );
@@ -69,55 +73,44 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 68,
     alignSelf: 'center',
-    width: SCREEN_WIDTH - BAR_MARGIN * 2,
-    left: BAR_MARGIN,
     ...SHADOW.floating,
   },
   bar: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.lg,
+    borderRadius: RADIUS.full,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingLeft: 10,
-    paddingRight: 16,
-    gap: 12,
+    paddingVertical: 6,
+    paddingLeft: 6,
+    paddingRight: 12,
+    gap: 8,
   },
-  imageWrapper: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  imagesStack: {
+    height: IMG_SIZE,
+    position: 'relative',
+  },
+  stackImage: {
+    position: 'absolute',
+    width: IMG_SIZE,
+    height: IMG_SIZE,
+    borderRadius: IMG_SIZE / 2,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
     backgroundColor: '#FFF',
-    alignItems: 'center',
+  },
+  textCol: {
     justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  productImage: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    resizeMode: 'cover',
-  },
-  imagePlaceholder: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textSection: {
-    flex: 1,
   },
   viewCartText: {
     color: '#FFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
+    lineHeight: 18,
   },
   itemCountText: {
-    color: 'rgba(255,255,255,0.8)',
-    fontSize: 13,
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 11,
     fontWeight: '500',
-    marginTop: 1,
+    lineHeight: 14,
   },
 });

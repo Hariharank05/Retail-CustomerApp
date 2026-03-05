@@ -135,7 +135,7 @@ export default function CheckoutScreen() {
 
   if (cartItems.length === 0) {
     return (
-      <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <SafeAreaView style={styles.safe} edges={[]}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.back}>
             <Icon name="arrow-left" size={24} color={COLORS.text.primary} />
@@ -154,7 +154,7 @@ export default function CheckoutScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.back}>
@@ -487,6 +487,8 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#FFF', padding: SPACING.base,
+    borderTopLeftRadius: RADIUS.xl, borderTopRightRadius: RADIUS.xl,
+    borderTopWidth: 1, borderTopColor: COLORS.border,
     ...SHADOW.md,
   },
   footerInfo: { marginRight: SPACING.base },

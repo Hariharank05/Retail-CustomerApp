@@ -66,7 +66,7 @@ export default function OrdersScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
         <Text style={styles.headerTitle}>My Orders</Text>

@@ -62,36 +62,38 @@ export default function CartScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Items */}
-        <View style={styles.card}>
-          {cartItems.map((item, index) => (
-            <View key={item.id}>
-              <View style={styles.cartItem}>
-                <Image source={{ uri: item.image }} style={styles.itemImage} />
-                <View style={styles.itemInfo}>
-                  <Text style={styles.itemName}>{item.name}</Text>
-                  <Text style={styles.itemUnit}>{item.unit}</Text>
-                  <Text style={styles.itemPrice}>
-                    {(item.priceOnRequest || item.price == null)
-                      ? 'Price on request'
-                      : `${'\u20B9'}${(item.price ?? 0) * item.quantity}`}
-                  </Text>
-                </View>
-                <View style={styles.qtyControl}>
-                  <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity - 1)} style={styles.qtyBtn}>
-                    <Icon name="minus" size={14} color="#FFF" />
+        <View style={[styles.card, cartItems.length > 4 && { maxHeight: 340 }]}>
+          <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={cartItems.length > 4}>
+            {cartItems.map((item, index) => (
+              <View key={item.id}>
+                <View style={styles.cartItem}>
+                  <Image source={{ uri: item.image }} style={styles.itemImage} />
+                  <View style={styles.itemInfo}>
+                    <Text style={styles.itemName}>{item.name}</Text>
+                    <Text style={styles.itemUnit}>{item.unit}</Text>
+                    <Text style={styles.itemPrice}>
+                      {(item.priceOnRequest || item.price == null)
+                        ? 'Price on request'
+                        : `${'\u20B9'}${(item.price ?? 0) * item.quantity}`}
+                    </Text>
+                  </View>
+                  <View style={styles.qtyControl}>
+                    <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity - 1)} style={styles.qtyBtn}>
+                      <Icon name="minus" size={14} color="#FFF" />
+                    </TouchableOpacity>
+                    <Text style={styles.qtyText}>{item.quantity}</Text>
+                    <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity + 1)} style={styles.qtyBtn}>
+                      <Icon name="plus" size={14} color="#FFF" />
+                    </TouchableOpacity>
+                  </View>
+                  <TouchableOpacity onPress={() => removeFromCart(item.id)} style={styles.deleteBtn}>
+                    <Icon name="trash-can-outline" size={18} color={COLORS.status.error} />
                   </TouchableOpacity>
-                  <Text style={styles.qtyText}>{item.quantity}</Text>
-                  <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity + 1)} style={styles.qtyBtn}>
-                    <Icon name="plus" size={14} color="#FFF" />
-                  </TouchableOpacity>
                 </View>
-                <TouchableOpacity onPress={() => removeFromCart(item.id)} style={styles.deleteBtn}>
-                  <Icon name="trash-can-outline" size={18} color={COLORS.status.error} />
-                </TouchableOpacity>
+                {index < cartItems.length - 1 && <View style={styles.divider} />}
               </View>
-              {index < cartItems.length - 1 && <View style={styles.divider} />}
-            </View>
-          ))}
+            ))}
+          </ScrollView>
         </View>
 
         {/* You might also like */}

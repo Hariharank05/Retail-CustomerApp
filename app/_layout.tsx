@@ -86,7 +86,7 @@ function RootLayoutNav() {
         totalAmount={getTotal()}
         onPress={() => router.push('/(tabs)/cart')}
         visible={isAuthenticated && !inAuthGroup && !inCartTab && !inCheckout && cartCount > 0}
-        firstItemImage={cartItems.length > 0 ? cartItems[0].image : undefined}
+        cartImages={cartItems.map(item => item.image).filter(Boolean) as string[]}
       />
       <StatusBar style="dark" translucent={true} backgroundColor="transparent" />
     </>
