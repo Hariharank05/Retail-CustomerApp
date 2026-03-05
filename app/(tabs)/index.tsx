@@ -17,6 +17,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useScrollTabBar } from '@/src/hooks/useScrollTabBar';
 
 import categoriesData from '@/data/categories.json';
 import productsData from '@/data/products.json';
@@ -141,6 +142,7 @@ export default function HomeScreen() {
   const { getItemCount } = useCart();
   const [activeCategory, setActiveCategory] = useState('All');
   const hasFloatingCart = getItemCount() > 0;
+  const { handleScroll } = useScrollTabBar();
 
   const handleCategorySelect = (name: string) => {
     setActiveCategory(name);
@@ -220,6 +222,8 @@ export default function HomeScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={[
           styles.scrollContent,
           hasFloatingCart ? styles.scrollContentWithCart : styles.scrollContentDefault,

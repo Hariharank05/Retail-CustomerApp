@@ -12,6 +12,7 @@ import deliverySlotsData from '@/data/deliverySlots.json';
 import productsData from '@/data/products.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useScrollTabBar } from '@/src/hooks/useScrollTabBar';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function CartScreen() {
     .filter(p => !cartItemIds.includes(p.id) && p.price != null && !p.priceOnRequest)
     .slice(0, 3);
 
+  const { handleScroll } = useScrollTabBar();
   const [couponInput, setCouponInput] = useState('');
   const [couponMsg, setCouponMsg] = useState('');
 
@@ -60,7 +62,7 @@ export default function CartScreen() {
         <Text style={styles.headerSub}>{cartItems.length} items</Text>
       </LinearGradient>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
         {/* Items */}
         <View style={[styles.card, cartItems.length > 4 && { maxHeight: 340 }]}>
           <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={cartItems.length > 4}>

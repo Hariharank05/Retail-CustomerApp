@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { Order } from '@/types';
 import { loadOrders } from '@/src/utils/localJsonStorage';
 import productsData from '@/data/products.json';
+import { useScrollTabBar } from '@/src/hooks/useScrollTabBar';
 
 const PRODUCT_IMAGES: Record<string, string> = {};
 for (const p of productsData) {
@@ -50,6 +51,7 @@ function formatDate(dateStr: string) {
 export default function OrdersScreen() {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
+  const { handleScroll } = useScrollTabBar();
 
   useFocusEffect(
     useCallback(() => {
@@ -80,7 +82,7 @@ export default function OrdersScreen() {
           <Text style={styles.emptySub}>Start shopping to see your orders here</Text>
         </View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: SPACING.base }}>
+        <ScrollView showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: SPACING.base }}>
           {orders.map(order => {
             const statusColor = STATUS_COLORS[order.status] || COLORS.text.muted;
             const statusLabel = STATUS_LABELS[order.status] || order.status.toUpperCase();

@@ -28,12 +28,11 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={[]}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
-          <Text style={styles.headerTitle}>Profile</Text>
-        </LinearGradient>
+      <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
+        <Text style={styles.headerTitle}>Profile</Text>
+      </LinearGradient>
 
+      <ScrollView showsVerticalScrollIndicator={false}>
         {/* User Card */}
         <View style={styles.userCard}>
           <LinearGradient colors={COLORS.gradient.primary} style={styles.avatarCircle}>
