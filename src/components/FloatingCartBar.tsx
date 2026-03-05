@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, RADIUS, SHADOW } from '@/src/utils/theme';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
-const BAR_MARGIN = 16;
+const BAR_MARGIN = 48;
 
 interface Props {
   itemCount: number;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function FloatingCartBar({ itemCount, totalAmount, onPress, visible, firstItemImage }: Props) {
+  const insets = useSafeAreaInsets();
   const slideAnim = useRef(new Animated.Value(100)).current;
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export default function FloatingCartBar({ itemCount, totalAmount, onPress, visib
     <Animated.View
       style={[
         styles.container,
-        { transform: [{ translateY: slideAnim }] },
+        { bottom: 68 + insets.bottom, transform: [{ translateY: slideAnim }] },
       ]}
     >
       <TouchableOpacity style={styles.bar} activeOpacity={0.9} onPress={onPress}>

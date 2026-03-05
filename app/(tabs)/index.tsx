@@ -178,6 +178,46 @@ export default function HomeScreen() {
   return (
     <View style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      {/* ===== FIXED HEADER ===== */}
+      <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
+        <SafeAreaView edges={['top']} style={{ backgroundColor: 'transparent' }}>
+          <View style={styles.headerTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.brandLabel}>Fresh Mart in</Text>
+              {/* <Text style={styles.deliveryTitle}>15 minutes</Text> */}
+              <TouchableOpacity style={styles.locationRow} onPress={() => router.push('/store-select')}>
+                <Text style={styles.locationText}>{user?.address || 'Tamil Nadu, 641107, India'}</Text>
+                <Icon name="chevron-down" size={14} color={COLORS.headerText} />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.headerActions}>
+              <TouchableOpacity onPress={() => router.push('/wallet')} style={styles.headerIconBtn}>
+                <View style={styles.walletIcon}>
+                  <Icon name="wallet-outline" size={20} color={COLORS.headerText} />
+                </View>
+                <Text style={styles.walletText}>{'\u20B9'}0</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} style={styles.headerIconBtn}>
+                <View style={styles.profileIcon}>
+                  <Icon name="account" size={20} color="#FFF" />
+                </View>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Search Bar */}
+          <TouchableOpacity
+            style={styles.searchBar}
+            onPress={() => router.push('/search')}
+            activeOpacity={0.9}
+          >
+            <Icon name="magnify" size={20} color={COLORS.text.muted} />
+            <AnimatedSearchPlaceholder />
+            <Icon name="microphone" size={20} color={COLORS.text.muted} />
+          </TouchableOpacity>
+        </SafeAreaView>
+      </LinearGradient>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
@@ -185,46 +225,6 @@ export default function HomeScreen() {
           hasFloatingCart ? styles.scrollContentWithCart : styles.scrollContentDefault,
         ]}
       >
-
-        {/* ===== HEADER ===== */}
-        <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
-          <SafeAreaView edges={['top']} style={{ backgroundColor: 'transparent' }}>
-            <View style={styles.headerTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.brandLabel}>Fresh Mart in</Text>
-                {/* <Text style={styles.deliveryTitle}>15 minutes</Text> */}
-                <TouchableOpacity style={styles.locationRow} onPress={() => router.push('/store-select')}>
-                  <Text style={styles.locationText}>{user?.address || 'Tamil Nadu, 641107, India'}</Text>
-                  <Icon name="chevron-down" size={14} color={COLORS.headerText} />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.headerActions}>
-                <TouchableOpacity onPress={() => router.push('/wallet')} style={styles.headerIconBtn}>
-                  <View style={styles.walletIcon}>
-                    <Icon name="wallet-outline" size={20} color={COLORS.headerText} />
-                  </View>
-                  <Text style={styles.walletText}>{'\u20B9'}0</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} style={styles.headerIconBtn}>
-                  <View style={styles.profileIcon}>
-                    <Icon name="account" size={20} color="#FFF" />
-                  </View>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Search Bar */}
-            <TouchableOpacity
-              style={styles.searchBar}
-              onPress={() => router.push('/search')}
-              activeOpacity={0.9}
-            >
-              <Icon name="magnify" size={20} color={COLORS.text.muted} />
-              <AnimatedSearchPlaceholder />
-              <Icon name="microphone" size={20} color={COLORS.text.muted} />
-            </TouchableOpacity>
-          </SafeAreaView>
-        </LinearGradient>
 
         {/* ===== CATEGORY TABS ===== */}
         <CategoryTabs

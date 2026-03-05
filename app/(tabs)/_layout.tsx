@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCart } from '@/context/CartContext';
 import { COLORS, FONTS, SHADOW } from '@/src/utils/theme';
 
@@ -18,12 +19,13 @@ function CartBadge({ count }: { count: number }) {
 export default function TabLayout() {
   const { getItemCount } = useCart();
   const cartCount = getItemCount();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [styles.tabBar, { height: 62 + insets.bottom, paddingBottom: 8 + insets.bottom }],
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.text.muted,
         tabBarLabelStyle: styles.tabLabel,

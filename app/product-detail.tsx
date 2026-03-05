@@ -9,12 +9,13 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart } from '@/context/CartContext';
 import productsData from '@/data/products.json';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ProductDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { addToCart, cartItems, updateQuantity } = useCart();
+  const insets = useSafeAreaInsets();
 
   const product = productsData.find(p => p.id === id);
   const cartItem = cartItems.find(i => i.id === id);
@@ -125,17 +126,23 @@ export default function ProductDetailScreen() {
                   <Text style={styles.relatedPrice}>
                     {(p.priceOnRequest || p.price == null) ? 'Ask Price' : `${'\u20B9'}${p.price}`}
                   </Text>
+                  <TouchableOpacity
+                    style={styles.relatedAddBtn}
+                    onPress={() => addToCart(p as any)}
+                  >
+                    <Text style={styles.relatedAddText}>ADD</Text>
+                  </TouchableOpacity>
                 </TouchableOpacity>
               ))}
             </ScrollView>
           </View>
         )}
 
-        <View style={{ height: 100 }} />
+        <View style={{ height: 180 }} />
       </ScrollView>
 
       {/* Sticky Bottom Bar */}
-      <View style={styles.stickyBar}>
+      <View style={[styles.stickyBar, { paddingBottom: SPACING.md + insets.bottom }]}>
         <View>
           <Text style={styles.stickyPrice}>
             {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${product.price}`}
@@ -230,6 +237,8 @@ const styles = StyleSheet.create({
   relatedImage: { width: '100%', height: 80, borderRadius: RADIUS.md, marginBottom: 6 },
   relatedName: { fontSize: 12, fontWeight: '600', color: COLORS.text.primary },
   relatedPrice: { fontSize: 13, fontWeight: '700', color: COLORS.text.primary, marginTop: 2 },
+  relatedAddBtn: { marginTop: 6, borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 3, alignSelf: 'center' },
+  relatedAddText: { fontSize: 11, fontWeight: '800', color: COLORS.primary },
 
   // Sticky Bottom Bar
   stickyBar: {

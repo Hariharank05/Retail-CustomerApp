@@ -30,7 +30,7 @@ export default function CartScreen() {
 
   if (cartItems.length === 0) {
     return (
-      <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <SafeAreaView style={styles.safe} edges={[]}>
         <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
           <Text style={styles.headerTitle}>My Cart</Text>
         </LinearGradient>
@@ -47,7 +47,7 @@ export default function CartScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <LinearGradient colors={['#B8E0CF', '#D6EFE3'] as const} style={styles.header}>
         <Text style={styles.headerTitle}>My Cart</Text>
@@ -178,7 +178,7 @@ export default function CartScreen() {
           )}
         </View>
 
-        <View style={{ height: 100 }} />
+        <View style={{ height: 16 }} />
       </ScrollView>
 
       {/* Checkout Footer */}

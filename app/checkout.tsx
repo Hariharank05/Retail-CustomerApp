@@ -12,7 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useQuotations } from '@/context/QuotationContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsData from '@/data/products.json';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createAndStoreOrder } from '@/src/utils/localJsonStorage';
 
 export default function CheckoutScreen() {
@@ -35,6 +35,7 @@ export default function CheckoutScreen() {
     return isPriceOnRequestItem(item.id);
   });
 
+  const insets = useSafeAreaInsets();
   const [couponInput, setCouponInput] = useState(couponCode);
   const [couponMsg, setCouponMsg] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cod');
@@ -338,7 +339,7 @@ export default function CheckoutScreen() {
           </View>
         </View>
 
-        <View style={{ height: 100 }} />
+        <View style={{ height: 16 }} />
       </ScrollView>
 
       {/* Price on Request Notice */}
@@ -353,7 +354,7 @@ export default function CheckoutScreen() {
       )}
 
       {/* Place Order / Request Quote Button */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: SPACING.base + insets.bottom }]}>
         <View style={styles.footerInfo}>
           <Text style={styles.footerTotal}>{'\u20B9'}{total}</Text>
           <Text style={styles.footerItems}>
@@ -484,7 +485,6 @@ const styles = StyleSheet.create({
   billTotalValue: { fontSize: 16, fontWeight: '800', color: COLORS.primary },
 
   footer: {
-    position: 'absolute', bottom: 0, left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#FFF', padding: SPACING.base,
     ...SHADOW.md,
