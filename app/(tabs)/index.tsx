@@ -16,7 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useScrollTabBar } from '@/src/hooks/useScrollTabBar';
 
 import categoriesData from '@/data/categories.json';
@@ -143,6 +143,7 @@ export default function HomeScreen() {
   const [activeCategory, setActiveCategory] = useState('All');
   const hasFloatingCart = getItemCount() > 0;
   const { handleScroll } = useScrollTabBar();
+  const insets = useSafeAreaInsets();
 
   const handleCategorySelect = (name: string) => {
     setActiveCategory(name);
@@ -226,7 +227,7 @@ export default function HomeScreen() {
         scrollEventThrottle={16}
         contentContainerStyle={[
           styles.scrollContent,
-          hasFloatingCart ? styles.scrollContentWithCart : styles.scrollContentDefault,
+          { paddingBottom: (hasFloatingCart ? 120 : SPACING.base) + insets.bottom },
         ]}
       >
 

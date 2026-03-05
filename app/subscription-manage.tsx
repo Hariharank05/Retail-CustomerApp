@@ -10,7 +10,7 @@ import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useSubscriptions } from '@/context/SubscriptionContext';
 import subscriptionSetsData from '@/data/subscriptionSets.json';
 import productsData from '@/data/products.json';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SubscriptionSetTemplate, SubscriptionItem } from '@/types';
 
 type Frequency = 'daily' | 'alternate' | 'weekly';
@@ -38,6 +38,7 @@ export default function SubscriptionManageScreen() {
     : null;
 
   const isEditing = !!editingSub;
+  const insets = useSafeAreaInsets();
 
   const [selectedSetId, setSelectedSetId] = useState<string | null>(
     editingSub?.setId ?? null
@@ -409,7 +410,7 @@ export default function SubscriptionManageScreen() {
       </ScrollView>
 
       {/* Save Button */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: SPACING.base + insets.bottom }]}>
         <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
           <Icon name={isEditing ? 'check' : 'plus'} size={18} color="#FFF" />
           <Text style={styles.saveBtnText}>

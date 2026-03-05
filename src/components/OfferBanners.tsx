@@ -3,7 +3,7 @@ import { COLORS, RADIUS, SHADOW, SPACING } from '@/src/utils/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Animated, Dimensions, FlatList, StyleSheet, Text, View,
+  Animated, Dimensions, FlatList, Image, StyleSheet, Text, View,
   type ViewToken,
 } from 'react-native';
 
@@ -19,6 +19,7 @@ interface OfferBanner {
   title: string;
   subtitle: string;
   emoji: string;
+  image?: string;
   gradientColors: readonly [string, string];
   tagColor: string;
 }
@@ -30,6 +31,7 @@ const OFFERS: OfferBanner[] = [
     title: 'Flat 20% off on Fruits & Veggies',
     subtitle: 'Fresh from the farm, every morning',
     emoji: '\ud83e\udd66',
+    image: 'https://media.istockphoto.com/id/984117582/photo/bell-pepper-carrot-in-the-vegetable-market-in-asia.webp?a=1&b=1&s=612x612&w=0&k=20&c=MiJsk_KtjPvj5BfLv5wHUVLm2quE-3gXbE8SNDPLme4=',
     gradientColors: ['#E8F5E9', '#C8E6C9'] as const,
     tagColor: COLORS.primary,
   },
@@ -48,6 +50,7 @@ const OFFERS: OfferBanner[] = [
     title: 'Buy 2 Get 1 Free on Dairy',
     subtitle: 'Milk, Curd, Paneer & more',
     emoji: '\ud83e\udd5b',
+    image: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&auto=format&fit=crop&q=80',
     gradientColors: ['#E3F2FD', '#BBDEFB'] as const,
     tagColor: '#1565C0',
   },
@@ -120,7 +123,11 @@ export default function OfferBanners() {
           <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
         </View>
         <View style={styles.bannerEmojiWrap}>
-          <Text style={styles.bannerEmoji}>{item.emoji}</Text>
+          {item.image ? (
+            <Image source={{ uri: item.image }} style={styles.bannerImage} />
+          ) : (
+            <Text style={styles.bannerEmoji}>{item.emoji}</Text>
+          )}
         </View>
       </LinearGradient>
     </View>
@@ -223,6 +230,11 @@ const styles = StyleSheet.create({
   },
   bannerEmoji: {
     fontSize: 36,
+  },
+  bannerImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
   },
   dotsRow: {
     flexDirection: 'row',
