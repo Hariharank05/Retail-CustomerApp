@@ -141,9 +141,9 @@ export default function OfferBanners() {
         keyExtractor={item => item.id}
         renderItem={renderBanner}
         horizontal
-        pagingEnabled
         showsHorizontalScrollIndicator={false}
         snapToInterval={SNAP_INTERVAL}
+        snapToAlignment="start"
         decelerationRate="fast"
         contentContainerStyle={styles.listContent}
         onViewableItemsChanged={onViewableItemsChanged}

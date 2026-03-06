@@ -194,7 +194,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.headerActions}>
-              <TouchableOpacity onPress={() => router.push('/wallet')} style={styles.headerIconBtn}>
+              <TouchableOpacity onPress={() => router.push('/wallet')} style={styles.walletBtn}>
                 <View style={styles.walletIcon}>
                   <Icon name="wallet-outline" size={20} color={COLORS.headerText} />
                 </View>
@@ -397,20 +397,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
+  walletBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.6)',
+    borderRadius: 21,
+    paddingRight: 10,
+    gap: 4,
+  },
   walletIcon: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   walletText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.headerText,
-    marginTop: 1,
-    textAlign: 'center',
   },
   profileIcon: {
     width: 40,
