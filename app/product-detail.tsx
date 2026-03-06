@@ -10,30 +10,51 @@ import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart, parseProductUnit, isDivisibleProduct, getQuantityOptions, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
 import productsData from '@/data/products.json';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFavorites } from '@/context/FavoritesContext';
 
 export default function ProductDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { addToCart, cartItems, updateQuantity, updateWeight } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const insets = useSafeAreaInsets();
 
   const product = productsData.find(p => p.id === id);
-  const cartItem = cartItems.find(i => i.id === id);
+  // For brand products, check if any variant of this product is in cart
+  const brandGroup = product ? (product as any).brandGroup : undefined;
+  const brandVariantIds = brandGroup
+    ? productsData.filter(p => (p as any).brandGroup === brandGroup).map(p => p.id)
+    : [id];
+  const cartItem = cartItems.find(i => brandVariantIds.includes(i.id));
   const qty = cartItem?.quantity || 0;
   const isPriceOnRequest = !!product?.priceOnRequest || product?.price == null || product?.price === 0;
 
-  const unitInfo = product ? parseProductUnit(product.unit) : { type: 'fixed' as const, baseValue: 1, baseUnit: '' };
-  const divisible = product ? isDivisibleProduct(product.unit) : false;
+  // Brand variants: all products sharing the same brandGroup
+  const brandVariants = product?.brandGroup
+    ? productsData.filter(p => (p as any).brandGroup === product.brandGroup)
+    : [];
+  const hasBrands = brandVariants.length > 1;
+  const [selectedBrandId, setSelectedBrandId] = useState<string>(
+    cartItem?.id ?? id ?? ''
+  );
+  const activeBrandProduct = hasBrands
+    ? (productsData.find(p => p.id === selectedBrandId) ?? product)
+    : product;
+  // Use the active brand product for pricing/details
+  const activeProduct = activeBrandProduct ?? product;
+
+  const unitInfo = activeProduct ? parseProductUnit(activeProduct.unit) : { type: 'fixed' as const, baseValue: 1, baseUnit: '' };
+  const divisible = activeProduct ? isDivisibleProduct(activeProduct.unit) : false;
   const quantityOptions = getQuantityOptions(unitInfo);
   const [selectedWeight, setSelectedWeight] = useState<number>(
     cartItem?.selectedWeight ?? unitInfo.baseValue
   );
-  const displayPrice = product && divisible && !isPriceOnRequest
-    ? calcSubunitPrice(product.price, unitInfo.baseValue, selectedWeight)
-    : product?.price ?? 0;
+  const displayPrice = activeProduct && divisible && !isPriceOnRequest
+    ? calcSubunitPrice(activeProduct.price, unitInfo.baseValue, selectedWeight)
+    : activeProduct?.price ?? 0;
 
   const relatedProducts = productsData.filter(
-    p => p.category === product?.category && p.id !== id
+    p => p.category === product?.category && p.id !== id && (!product?.brandGroup || (p as any).brandGroup !== product.brandGroup)
   ).slice(0, 4);
 
   if (!product) {
@@ -66,8 +87,8 @@ export default function ProductDetailScreen() {
               <Icon name="arrow-left" size={22} color={COLORS.text.primary} />
             </TouchableOpacity>
             <View style={styles.overlayRight}>
-              <TouchableOpacity style={styles.overlayBtn}>
-                <Icon name="heart-outline" size={22} color={COLORS.text.primary} />
+              <TouchableOpacity style={styles.overlayBtn} onPress={() => toggleFavorite(product.id)}>
+                <Icon name={isFavorite(product.id) ? 'heart' : 'heart-outline'} size={22} color={isFavorite(product.id) ? COLORS.status.error : COLORS.text.primary} />
               </TouchableOpacity>
               <TouchableOpacity style={styles.overlayBtn}>
                 <Icon name="share-variant-outline" size={22} color={COLORS.text.primary} />
@@ -94,8 +115,50 @@ export default function ProductDetailScreen() {
             )}
           </View>
 
-          {product.description && (
-            <Text style={styles.description}>{product.description}</Text>
+          {activeProduct?.description && (
+            <Text style={styles.description}>{activeProduct.description}</Text>
+          )}
+
+          {/* Brand Selector */}
+          {hasBrands && (
+            <View style={styles.brandSection}>
+              <Text style={styles.brandLabel}>Select Brand</Text>
+              <View style={styles.brandRow}>
+                {brandVariants.map(variant => {
+                  const isActive = selectedBrandId === variant.id;
+                  const isOutOfStock = variant.inStock === false;
+                  return (
+                    <TouchableOpacity
+                      key={variant.id}
+                      style={[
+                        styles.brandChip,
+                        isActive && styles.brandChipActive,
+                        isOutOfStock && styles.brandChipOutOfStock,
+                      ]}
+                      onPress={() => {
+                        if (!isOutOfStock) setSelectedBrandId(variant.id);
+                      }}
+                      disabled={isOutOfStock}
+                    >
+                      <Text style={[
+                        styles.brandChipText,
+                        isActive && styles.brandChipTextActive,
+                        isOutOfStock && styles.brandChipTextOutOfStock,
+                      ]}>
+                        {(variant as any).brand}
+                      </Text>
+                      <Text style={[
+                        styles.brandChipPrice,
+                        isActive && styles.brandChipPriceActive,
+                        isOutOfStock && styles.brandChipTextOutOfStock,
+                      ]}>
+                        {isOutOfStock ? 'Out of stock' : `\u20B9${variant.price}`}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
           )}
 
           {/* Quantity Selector for divisible products */}
@@ -105,14 +168,14 @@ export default function ProductDetailScreen() {
               <View style={styles.weightRow}>
                 {quantityOptions.map(opt => {
                   const isActive = selectedWeight === opt.value;
-                  const optPrice = !isPriceOnRequest ? calcSubunitPrice(product.price, unitInfo.baseValue, opt.value) : 0;
+                  const optPrice = !isPriceOnRequest ? calcSubunitPrice(activeProduct!.price, unitInfo.baseValue, opt.value) : 0;
                   return (
                     <TouchableOpacity
                       key={opt.value}
                       style={[styles.weightChip, isActive && styles.weightChipActive]}
                       onPress={() => {
                         setSelectedWeight(opt.value);
-                        if (qty > 0) updateWeight(product.id, opt.value);
+                        if (qty > 0) updateWeight(activeProduct!.id, opt.value);
                       }}
                     >
                       <Text style={[styles.weightChipText, isActive && styles.weightChipTextActive]}>{opt.label}</Text>
@@ -132,12 +195,12 @@ export default function ProductDetailScreen() {
             <View style={styles.qtyRow}>
               <TouchableOpacity
                 style={[styles.qtyBtn, qty === 0 && styles.qtyBtnDisabled]}
-                onPress={() => qty > 0 && updateQuantity(product.id, qty - 1)}
+                onPress={() => qty > 0 && updateQuantity(activeProduct!.id, qty - 1)}
               >
                 <Icon name="minus" size={20} color={qty === 0 ? COLORS.text.muted : COLORS.primary} />
               </TouchableOpacity>
               <Text style={styles.qtyText}>{qty}</Text>
-              <TouchableOpacity style={styles.qtyBtn} onPress={() => addToCart(product as any, 1, divisible ? selectedWeight : undefined)}>
+              <TouchableOpacity style={styles.qtyBtn} onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand)}>
                 <Icon name="plus" size={20} color={COLORS.primary} />
               </TouchableOpacity>
             </View>
@@ -185,25 +248,28 @@ export default function ProductDetailScreen() {
           <Text style={styles.stickyPrice}>
             {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${displayPrice}`}
           </Text>
+          {hasBrands && (activeProduct as any)?.brand && (
+            <Text style={styles.stickyWeightLabel}>{(activeProduct as any).brand}</Text>
+          )}
           {divisible && (
             <Text style={styles.stickyWeightLabel}>{formatQuantityLabel(selectedWeight, unitInfo)}</Text>
           )}
-          {product.discount && !isPriceOnRequest && (
+          {activeProduct?.discount && !isPriceOnRequest && (
             <Text style={styles.stickyMrp}>MRP {'\u20B9'}{Math.round(displayPrice * 1.2)}</Text>
           )}
         </View>
         {qty === 0 ? (
-          <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(product as any, 1, divisible ? selectedWeight : undefined)}>
+          <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand)}>
             <Icon name="cart-plus" size={20} color="#FFF" />
             <Text style={styles.addToCartText}>{isPriceOnRequest ? 'Add for Quote' : 'Add to Cart'}</Text>
           </TouchableOpacity>
         ) : (
           <View style={styles.stickyQtyControl}>
-            <TouchableOpacity onPress={() => updateQuantity(product.id, qty - 1)} style={styles.stickyQtyBtn}>
+            <TouchableOpacity onPress={() => updateQuantity(activeProduct!.id, qty - 1)} style={styles.stickyQtyBtn}>
               <Icon name="minus" size={18} color="#FFF" />
             </TouchableOpacity>
             <Text style={styles.stickyQtyText}>{qty} in cart</Text>
-            <TouchableOpacity onPress={() => addToCart(product as any, 1, divisible ? selectedWeight : undefined)} style={styles.stickyQtyBtn}>
+            <TouchableOpacity onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand)} style={styles.stickyQtyBtn}>
               <Icon name="plus" size={18} color="#FFF" />
             </TouchableOpacity>
           </View>
@@ -252,6 +318,22 @@ const styles = StyleSheet.create({
   ratingText: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   reviewText: { fontSize: 12, color: COLORS.text.muted },
   description: { fontSize: 14, color: COLORS.text.secondary, lineHeight: 22, marginBottom: 20 },
+
+  brandSection: { marginBottom: 20 },
+  brandLabel: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary, marginBottom: 10 },
+  brandRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  brandChip: {
+    alignItems: 'center', paddingVertical: 10, paddingHorizontal: 16,
+    borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: '#FFF',
+  },
+  brandChipActive: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
+  brandChipOutOfStock: { borderColor: COLORS.border, backgroundColor: '#F5F5F5', opacity: 0.7 },
+  brandChipText: { fontSize: 14, fontWeight: '700', color: COLORS.text.secondary },
+  brandChipTextActive: { color: COLORS.primary },
+  brandChipTextOutOfStock: { color: COLORS.text.muted },
+  brandChipPrice: { fontSize: 12, color: COLORS.text.muted, marginTop: 2 },
+  brandChipPriceActive: { color: COLORS.primary },
+
   weightSection: { marginBottom: 20 },
   weightLabel: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary, marginBottom: 10 },
   weightRow: { flexDirection: 'row', gap: 8 },

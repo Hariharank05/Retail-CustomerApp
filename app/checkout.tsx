@@ -26,14 +26,15 @@ export default function CheckoutScreen() {
   } = useCart();
   const { addQuotation } = useQuotations();
 
-  const isPriceOnRequestItem = (itemId: string) => {
-    const product = productsData.find(p => p.id === itemId);
+  const isPriceOnRequestItem = (item: typeof cartItems[number]) => {
+    if (item.isCustomItem) return true;
+    const product = productsData.find(p => p.id === item.id);
     return !!product?.priceOnRequest || product?.price == null || product?.price === 0;
   };
 
-  const hasPriceOnRequest = cartItems.some(item => isPriceOnRequestItem(item.id));
+  const hasPriceOnRequest = cartItems.some(item => isPriceOnRequestItem(item));
   const priceOnRequestItems = cartItems.filter(item => {
-    return isPriceOnRequestItem(item.id);
+    return isPriceOnRequestItem(item);
   });
 
   const insets = useSafeAreaInsets();
@@ -235,7 +236,7 @@ export default function CheckoutScreen() {
             <Text style={styles.sectionTitle}>Order Summary ({getItemCount()} items)</Text>
           </View>
           {cartItems.map(item => {
-            const isPOR = isPriceOnRequestItem(item.id);
+            const isPOR = isPriceOnRequestItem(item);
             const info = parseProductUnit(item.unit);
             const divisible = isDivisibleProduct(item.unit);
             const unitPrice = divisible && item.selectedWeight
@@ -243,9 +244,18 @@ export default function CheckoutScreen() {
               : (item.price ?? 0);
             return (
               <View key={item.id} style={styles.itemRow}>
-                <Image source={{ uri: item.image }} style={styles.itemImage} />
+                {item.isCustomItem ? (
+                  <View style={styles.customItemIcon}>
+                    <Icon name="text-box-outline" size={18} color={COLORS.primary} />
+                  </View>
+                ) : (
+                  <Image source={{ uri: item.image }} style={styles.itemImage} />
+                )}
                 <View style={{ flex: 1 }}>
                   <Text style={styles.itemName}>{item.name}</Text>
+                  {item.selectedBrand && (
+                    <Text style={styles.itemBrand}>{item.selectedBrand}</Text>
+                  )}
                   <Text style={styles.itemUnit}>
                     {divisible && item.selectedWeight ? formatQuantityLabel(item.selectedWeight, info) : item.unit}
                     {' x '}{item.quantity}
@@ -485,6 +495,7 @@ const styles = StyleSheet.create({
   },
   itemImage: { width: 40, height: 40, borderRadius: RADIUS.sm, marginRight: 10, backgroundColor: '#F7F7F7' },
   itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
+  itemBrand: { fontSize: 11, fontWeight: '600', color: COLORS.primary, marginTop: 1 },
   itemUnit: { fontSize: 12, color: COLORS.text.muted },
   itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   itemPriceEstimate: { color: COLORS.text.muted, fontStyle: 'italic' },
@@ -576,4 +587,5 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#FFE082',
   },
   porNoticeText: { flex: 1, fontSize: 13, color: COLORS.text.secondary, lineHeight: 18 },
+  customItemIcon: { width: 40, height: 40, borderRadius: RADIUS.sm, marginRight: 10, backgroundColor: '#EDE7F6', justifyContent: 'center', alignItems: 'center' },
 });

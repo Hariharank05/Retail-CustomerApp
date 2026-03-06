@@ -11,6 +11,7 @@ import { CartProvider, useCart } from '@/context/CartContext';
 import { AppProvider } from '@/context/AppContext';
 import { SubscriptionProvider } from '@/context/SubscriptionContext';
 import { QuotationProvider } from '@/context/QuotationContext';
+import { FavoritesProvider } from '@/context/FavoritesContext';
 import { COLORS } from '@/src/utils/theme';
 import FloatingCartBar from '@/src/components/FloatingCartBar';
 
@@ -80,6 +81,9 @@ function RootLayoutNav() {
         <Stack.Screen name="quotation-list" />
         <Stack.Screen name="quotation-detail" />
         <Stack.Screen name="owner-quotations" />
+        <Stack.Screen name="favorites" />
+        <Stack.Screen name="order-templates" />
+        <Stack.Screen name="brand-suggestions" />
       </Stack>
       <FloatingCartBar
         itemCount={cartCount}
@@ -101,7 +105,9 @@ export default function RootLayout() {
           <CartProvider>
             <SubscriptionProvider>
               <QuotationProvider>
-                <RootLayoutNav />
+                <FavoritesProvider>
+                  <RootLayoutNav />
+                </FavoritesProvider>
               </QuotationProvider>
             </SubscriptionProvider>
           </CartProvider>

@@ -174,9 +174,9 @@ export default function HomeScreen() {
     router.push({ pathname: '/product-detail', params: { id: product.id } });
   };
 
-  const bestsellers = productsData.filter(p => (p.rating ?? 0) >= 4.4).slice(0, 12);
-  const freshPicks = productsData.filter(p => ['Vegetables', 'Fruits', 'Dairy'].includes(p.category)).slice(0, 10);
-  const coldDrinks = productsData.filter(p => p.category === 'Beverages').slice(0, 8);
+  const bestsellers = productsData.filter(p => (p.rating ?? 0) >= 4.4 && !p.isBrandVariant).slice(0, 12);
+  const freshPicks = productsData.filter(p => ['Vegetables', 'Fruits', 'Dairy'].includes(p.category) && !p.isBrandVariant).slice(0, 10);
+  const coldDrinks = productsData.filter(p => p.category === 'Beverages' && !p.isBrandVariant).slice(0, 8);
 
   return (
     <View style={styles.safe}>

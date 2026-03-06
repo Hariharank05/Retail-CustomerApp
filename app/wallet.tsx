@@ -1,5 +1,5 @@
 // app/wallet.tsx - Wallet Screen
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
   StatusBar,
@@ -7,12 +7,42 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import walletData from '@/data/wallet.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { loadOrders } from '@/src/utils/localJsonStorage';
+import type { Order } from '@/types';
 
 export default function WalletScreen() {
   const router = useRouter();
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let mounted = true;
+      const fetch = async () => {
+        const data = await loadOrders();
+        if (mounted) setOrders(data);
+      };
+      fetch();
+      return () => { mounted = false; };
+    }, [])
+  );
+
+  const now = new Date();
+  const validOrders = orders.filter(o => o.status !== 'cancelled' && o.status !== 'rejected');
+  const thisMonthOrders = validOrders.filter(o => {
+    const d = new Date(o.createdAt);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const lastMonthOrders = validOrders.filter(o => {
+    const d = new Date(o.createdAt);
+    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return d.getMonth() === prev.getMonth() && d.getFullYear() === prev.getFullYear();
+  });
+  const thisMonthSpend = thisMonthOrders.reduce((s, o) => s + o.total, 0);
+  const lastMonthSpend = lastMonthOrders.reduce((s, o) => s + o.total, 0);
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -100,6 +130,44 @@ export default function WalletScreen() {
           <Text style={styles.statValue}>{walletData.transactions.length}</Text>
           <Text style={styles.statLabel}>Transactions</Text>
         </View>
+      </View>
+
+      {/* Spending Insights */}
+      <View style={styles.insightsCard}>
+        <Text style={styles.insightsTitle}>Spending Insights</Text>
+        <View style={styles.insightsRow}>
+          <View style={styles.insightItem}>
+            <Text style={styles.insightLabel}>This Month</Text>
+            <Text style={styles.insightValue}>{'\u20B9'}{thisMonthSpend}</Text>
+            <Text style={styles.insightSub}>{thisMonthOrders.length} orders</Text>
+          </View>
+          <View style={styles.insightDivider} />
+          <View style={styles.insightItem}>
+            <Text style={styles.insightLabel}>Last Month</Text>
+            <Text style={styles.insightValue}>{'\u20B9'}{lastMonthSpend}</Text>
+            <Text style={styles.insightSub}>{lastMonthOrders.length} orders</Text>
+          </View>
+          <View style={styles.insightDivider} />
+          <View style={styles.insightItem}>
+            <Text style={styles.insightLabel}>All Time</Text>
+            <Text style={styles.insightValue}>{'\u20B9'}{validOrders.reduce((s, o) => s + o.total, 0)}</Text>
+            <Text style={styles.insightSub}>{validOrders.length} orders</Text>
+          </View>
+        </View>
+        {lastMonthSpend > 0 && thisMonthSpend !== lastMonthSpend && (
+          <View style={styles.insightCompare}>
+            <Icon
+              name={thisMonthSpend > lastMonthSpend ? 'trending-up' : 'trending-down'}
+              size={16}
+              color={thisMonthSpend > lastMonthSpend ? COLORS.status.error : COLORS.primary}
+            />
+            <Text style={[styles.insightCompareText, { color: thisMonthSpend > lastMonthSpend ? COLORS.status.error : COLORS.primary }]}>
+              {thisMonthSpend > lastMonthSpend
+                ? `\u20B9${thisMonthSpend - lastMonthSpend} more than last month`
+                : `\u20B9${lastMonthSpend - thisMonthSpend} less than last month`}
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Transaction History */}
@@ -194,4 +262,22 @@ const styles = StyleSheet.create({
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: COLORS.text.primary, marginTop: 12 },
   emptySub: { fontSize: 14, color: COLORS.text.muted },
+
+  insightsCard: {
+    backgroundColor: '#FFF', marginHorizontal: SPACING.base,
+    borderRadius: RADIUS.lg, padding: SPACING.base, marginBottom: SPACING.base,
+    ...SHADOW.sm,
+  },
+  insightsTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text.primary, marginBottom: 12 },
+  insightsRow: { flexDirection: 'row' },
+  insightItem: { flex: 1, alignItems: 'center' },
+  insightLabel: { fontSize: 11, color: COLORS.text.muted, marginBottom: 4 },
+  insightValue: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary },
+  insightSub: { fontSize: 10, color: COLORS.text.muted, marginTop: 2 },
+  insightDivider: { width: 1, backgroundColor: COLORS.divider },
+  insightCompare: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.divider,
+  },
+  insightCompareText: { fontSize: 12, fontWeight: '600' },
 });

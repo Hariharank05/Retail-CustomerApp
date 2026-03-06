@@ -34,6 +34,9 @@ export interface Product {
   rating?: number;
   reviewCount?: number;
   priceOnRequest?: boolean;
+  brand?: string;           // Brand name (e.g., "Sakthi", "Aachi")
+  brandGroup?: string;      // Groups products that share the same base product (e.g., "chicken_masala")
+  isBrandVariant?: boolean; // true for secondary brand variants (hidden from listings, shown only in detail brand selector)
 }
 
 export interface Store {
@@ -52,6 +55,27 @@ export interface Store {
 export interface CartItem extends Product {
   quantity: number;
   selectedWeight?: number; // Weight in grams for kg-based products (e.g., 250, 500, 750, 1000)
+  isCustomItem?: boolean; // Free-text custom item added by customer
+  selectedBrand?: string; // Brand chosen by customer (e.g., "Sakthi")
+}
+
+export interface OrderTemplate {
+  id: string;
+  name: string;
+  items: OrderTemplateItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrderTemplateItem {
+  productId: string;
+  productName: string;
+  emoji: string;
+  image?: string;
+  quantity: number;
+  unit: string;
+  price: number;
+  isCustomItem?: boolean;
 }
 
 export interface DeliverySlot {
@@ -89,6 +113,7 @@ export interface Order {
   estimatedDelivery?: string;
   deliveryPartner?: DeliveryPartner;
   timeline?: OrderTimeline[];
+  rejectionReason?: string;
 }
 
 export interface OrderItem {
@@ -99,9 +124,10 @@ export interface OrderItem {
   price: number;
   quantity: number;
   unit: string;
+  selectedBrand?: string;
 }
 
-export type OrderStatus = 'placed' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled';
+export type OrderStatus = 'placed' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'rejected';
 
 export interface DeliveryPartner {
   name: string;
@@ -203,4 +229,19 @@ export interface Quotation {
   createdAt: string;
   updatedAt: string;
   expiresAt?: string;
+}
+
+export type BrandSuggestionStatus = 'pending' | 'accepted' | 'rejected';
+
+export interface BrandSuggestion {
+  id: string;
+  orderId: string;
+  orderItemId: string;      // Product ID in the order
+  originalBrand: string;    // Brand customer originally chose
+  suggestedBrand: string;   // Brand owner is suggesting
+  productName: string;
+  reason?: string;           // Owner's message (e.g., "Sakthi is out of stock")
+  status: BrandSuggestionStatus;
+  createdAt: string;
+  respondedAt?: string;
 }

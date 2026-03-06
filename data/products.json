@@ -39,7 +39,8 @@
     "description": "Fresh whole milk delivered daily. Pasteurized and packed with essential nutrients.",
     "inStock": true,
     "rating": 4.7,
-    "reviewCount": 210
+    "reviewCount": 210,
+    "brand": "Amul"
   },
   {
     "id": "4",
@@ -67,7 +68,8 @@
     "description": "Premium Sona Masoori rice. Fluffy, aromatic and perfect for everyday meals.",
     "inStock": true,
     "rating": 4.6,
-    "reviewCount": 89
+    "reviewCount": 89,
+    "brand": "India Gate"
   },
   {
     "id": "6",
@@ -81,7 +83,8 @@
     "description": "Soft, freshly baked bread. Made with premium wheat flour.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 67
+    "reviewCount": 67,
+    "brand": "Britannia"
   },
   {
     "id": "7",
@@ -123,7 +126,8 @@
     "description": "Fresh, soft paneer made from pure milk. Perfect for curries and tikka.",
     "inStock": true,
     "rating": 4.6,
-    "reviewCount": 143
+    "reviewCount": 143,
+    "brand": "Amul"
   },
   {
     "id": "10",
@@ -165,7 +169,8 @@
     "description": "Thick, creamy yogurt. Set curd made from fresh milk.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 92
+    "reviewCount": 92,
+    "brand": "Amul"
   },
   {
     "id": "13",
@@ -193,7 +198,8 @@
     "description": "Crispy potato chips in classic salted flavor.",
     "inStock": true,
     "rating": 4.1,
-    "reviewCount": 65
+    "reviewCount": 65,
+    "brand": "Lay's"
   },
   {
     "id": "15",
@@ -207,7 +213,8 @@
     "description": "Freshly squeezed orange juice with no added sugar.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 78
+    "reviewCount": 78,
+    "brand": "Tropicana"
   },
   {
     "id": "16",
@@ -221,7 +228,43 @@
     "description": "Pure turmeric powder from Salem. No added colors.",
     "inStock": true,
     "rating": 4.6,
-    "reviewCount": 134
+    "reviewCount": 134,
+    "brand": "Sakthi",
+    "brandGroup": "turmeric_powder"
+  },
+  {
+    "id": "16b",
+    "name": "Turmeric Powder",
+    "price": 42,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf1f",
+    "image": "https://media.istockphoto.com/id/1372767803/photo/curcuma-longa-powder-rhizomes-and-tea.webp?a=1&b=1&s=612x612&w=0&k=20&c=TB6p52G3EiMdQImADxypUY1nhgxvh5KsBmCIOzOZTQc=",
+    "discount": "Pure",
+    "category": "Spices",
+    "description": "Pure turmeric powder. Rich aroma and golden color.",
+    "inStock": true,
+    "rating": 4.4,
+    "reviewCount": 98,
+    "brand": "Aachi",
+    "brandGroup": "turmeric_powder",
+    "isBrandVariant": true
+  },
+  {
+    "id": "16c",
+    "name": "Turmeric Powder",
+    "price": 40,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf1f",
+    "image": "https://media.istockphoto.com/id/1372767803/photo/curcuma-longa-powder-rhizomes-and-tea.webp?a=1&b=1&s=612x612&w=0&k=20&c=TB6p52G3EiMdQImADxypUY1nhgxvh5KsBmCIOzOZTQc=",
+    "discount": "Pure",
+    "category": "Spices",
+    "description": "Premium turmeric powder from Erode.",
+    "inStock": false,
+    "rating": 4.3,
+    "reviewCount": 67,
+    "brand": "Everest",
+    "brandGroup": "turmeric_powder",
+    "isBrandVariant": true
   },
   {
     "id": "17",
@@ -235,7 +278,43 @@
     "description": "Refined sunflower oil. Light, healthy and ideal for everyday cooking.",
     "inStock": true,
     "rating": 4.3,
-    "reviewCount": 88
+    "reviewCount": 88,
+    "brand": "Fortune",
+    "brandGroup": "sunflower_oil"
+  },
+  {
+    "id": "17b",
+    "name": "Sunflower Oil",
+    "price": 135,
+    "unit": "1 litre",
+    "emoji": "\ud83c\udf3b",
+    "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80",
+    "discount": "Light",
+    "category": "Oils",
+    "description": "Pure sunflower oil. Low cholesterol and rich in Vitamin E.",
+    "inStock": true,
+    "rating": 4.2,
+    "reviewCount": 76,
+    "brand": "Sundrop",
+    "brandGroup": "sunflower_oil",
+    "isBrandVariant": true
+  },
+  {
+    "id": "17c",
+    "name": "Sunflower Oil",
+    "price": 145,
+    "unit": "1 litre",
+    "emoji": "\ud83c\udf3b",
+    "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80",
+    "discount": "Premium",
+    "category": "Oils",
+    "description": "Freedom refined sunflower oil. Family favorite.",
+    "inStock": false,
+    "rating": 4.1,
+    "reviewCount": 54,
+    "brand": "Freedom",
+    "brandGroup": "sunflower_oil",
+    "isBrandVariant": true
   },
   {
     "id": "18",
@@ -249,7 +328,8 @@
     "description": "Rich vanilla ice cream made with fresh cream and real vanilla.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 112
+    "reviewCount": 112,
+    "brand": "Amul"
   },
   {
     "id": "19",
@@ -361,7 +441,8 @@
     "description": "Creamy Amul butter. Ideal for bread, parathas and cooking.",
     "inStock": true,
     "rating": 4.7,
-    "reviewCount": 198
+    "reviewCount": 198,
+    "brand": "Amul"
   },
   {
     "id": "27",
@@ -375,7 +456,8 @@
     "description": "Smooth cheese slices for sandwiches and burgers.",
     "inStock": true,
     "rating": 4.3,
-    "reviewCount": 87
+    "reviewCount": 87,
+    "brand": "Amul"
   },
   {
     "id": "28",
@@ -389,7 +471,8 @@
     "description": "Premium sharbati wheat flour for soft rotis and chapatis.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 156
+    "reviewCount": 156,
+    "brand": "Aashirvaad"
   },
   {
     "id": "29",
@@ -403,7 +486,8 @@
     "description": "Premium quality toor dal. Essential for sambar and dal.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 112
+    "reviewCount": 112,
+    "brand": "Tata Sampann"
   },
   {
     "id": "30",
@@ -417,7 +501,8 @@
     "description": "Crunchy digestive biscuits. Perfect with tea or coffee.",
     "inStock": true,
     "rating": 4.2,
-    "reviewCount": 145
+    "reviewCount": 145,
+    "brand": "Britannia"
   },
   {
     "id": "31",
@@ -431,7 +516,8 @@
     "description": "Spicy namkeen mixture. A perfect evening snack.",
     "inStock": true,
     "rating": 4.3,
-    "reviewCount": 78
+    "reviewCount": 78,
+    "brand": "Haldiram's"
   },
   {
     "id": "32",
@@ -445,7 +531,8 @@
     "description": "Ready-to-pop corn kernels. Fun snack for movie nights.",
     "inStock": true,
     "rating": 4.0,
-    "reviewCount": 56
+    "reviewCount": 56,
+    "brand": "ACT II"
   },
   {
     "id": "33",
@@ -459,7 +546,8 @@
     "description": "Refreshing cola drink. Serve chilled for the best taste.",
     "inStock": true,
     "rating": 4.1,
-    "reviewCount": 92
+    "reviewCount": 92,
+    "brand": "Coca-Cola"
   },
   {
     "id": "34",
@@ -473,7 +561,8 @@
     "description": "Premium green tea bags. Antioxidant-rich and refreshing.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 134
+    "reviewCount": 134,
+    "brand": "Organic India"
   },
   {
     "id": "35",
@@ -487,7 +576,8 @@
     "description": "Thick mango juice made from Alphonso pulp.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 88
+    "reviewCount": 88,
+    "brand": "Maaza"
   },
   {
     "id": "36",
@@ -502,7 +592,8 @@
     "inStock": true,
     "rating": 4.6,
     "reviewCount": 167,
-    "priceOnRequest": true
+    "priceOnRequest": true,
+    "brand": "Monginis"
   },
   {
     "id": "37",
@@ -516,7 +607,8 @@
     "description": "Flaky, buttery croissants. Fresh from the oven.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 89
+    "reviewCount": 89,
+    "brand": "Britannia"
   },
   {
     "id": "38",
@@ -530,7 +622,43 @@
     "description": "Hot red chilli powder from Guntur. Adds fiery color and taste.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 98
+    "reviewCount": 98,
+    "brand": "Sakthi",
+    "brandGroup": "red_chilli_powder"
+  },
+  {
+    "id": "38b",
+    "name": "Red Chilli Powder",
+    "price": 55,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/894378234/photo/red-chilli-powder-in-a-bowl-with-dried-red-chillies-over-colourful-background-or-pile-of-red.webp?a=1&b=1&s=612x612&w=0&k=20&c=PbfCo5wEnjcm4yHyQzEGiK2vW61kv3jrT7stYaHFfEE=",
+    "discount": "Spicy",
+    "category": "Spices",
+    "description": "Pure red chilli powder. Rich color and balanced heat.",
+    "inStock": true,
+    "rating": 4.3,
+    "reviewCount": 76,
+    "brand": "Aachi",
+    "brandGroup": "red_chilli_powder",
+    "isBrandVariant": true
+  },
+  {
+    "id": "38c",
+    "name": "Red Chilli Powder",
+    "price": 65,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/894378234/photo/red-chilli-powder-in-a-bowl-with-dried-red-chillies-over-colourful-background-or-pile-of-red.webp?a=1&b=1&s=612x612&w=0&k=20&c=PbfCo5wEnjcm4yHyQzEGiK2vW61kv3jrT7stYaHFfEE=",
+    "discount": "Spicy",
+    "category": "Spices",
+    "description": "Premium Kashmiri chilli powder. Deep red color.",
+    "inStock": true,
+    "rating": 4.5,
+    "reviewCount": 112,
+    "brand": "Everest",
+    "brandGroup": "red_chilli_powder",
+    "isBrandVariant": true
   },
   {
     "id": "39",
@@ -544,7 +672,8 @@
     "description": "Whole cumin seeds. Adds rich aroma to tempering and gravies.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 76
+    "reviewCount": 76,
+    "brand": "Sakthi"
   },
   {
     "id": "40",
@@ -559,7 +688,8 @@
     "inStock": true,
     "rating": 4.6,
     "reviewCount": 145,
-    "priceOnRequest": true
+    "priceOnRequest": true,
+    "brand": "Parachute"
   },
   {
     "id": "41",
@@ -573,7 +703,8 @@
     "description": "Flash-frozen green peas. Ready to cook, preserves freshness.",
     "inStock": true,
     "rating": 4.2,
-    "reviewCount": 67
+    "reviewCount": 67,
+    "brand": "Safal"
   },
   {
     "id": "42",
@@ -587,7 +718,8 @@
     "description": "Ready-to-cook laccha parathas. Heat and serve in minutes.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 89
+    "reviewCount": 89,
+    "brand": "McCain"
   },
   {
     "id": "43",
@@ -601,7 +733,8 @@
     "description": "Concentrated dish wash liquid. Cuts through grease effectively.",
     "inStock": true,
     "rating": 4.3,
-    "reviewCount": 112
+    "reviewCount": 112,
+    "brand": "Vim"
   },
   {
     "id": "44",
@@ -615,7 +748,8 @@
     "description": "Disinfectant floor cleaner with lavender fragrance.",
     "inStock": true,
     "rating": 4.2,
-    "reviewCount": 87
+    "reviewCount": 87,
+    "brand": "Lizol"
   },
   {
     "id": "45",
@@ -629,7 +763,8 @@
     "description": "Power wash detergent powder. Removes tough stains easily.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 156
+    "reviewCount": 156,
+    "brand": "Surf Excel"
   },
   {
     "id": "46",
@@ -643,7 +778,8 @@
     "description": "Ultra-soft kitchen tissue paper rolls.",
     "inStock": true,
     "rating": 4.1,
-    "reviewCount": 78
+    "reviewCount": 78,
+    "brand": "Kleenex"
   },
   {
     "id": "47",
@@ -657,7 +793,8 @@
     "description": "Anti-dandruff shampoo with tea tree oil. Gentle on scalp.",
     "inStock": true,
     "rating": 4.3,
-    "reviewCount": 134
+    "reviewCount": 134,
+    "brand": "Head & Shoulders"
   },
   {
     "id": "48",
@@ -671,7 +808,8 @@
     "description": "Moisturizing soap bars with aloe vera. Gentle on skin.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 167
+    "reviewCount": 167,
+    "brand": "Dove"
   },
   {
     "id": "49",
@@ -685,7 +823,8 @@
     "description": "Whitening toothpaste with cavity protection. Fresh mint flavor.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 198
+    "reviewCount": 198,
+    "brand": "Colgate"
   },
   {
     "id": "50",
@@ -699,7 +838,8 @@
     "description": "Oil-control face wash. Removes impurities and refreshes skin.",
     "inStock": true,
     "rating": 4.2,
-    "reviewCount": 89
+    "reviewCount": 89,
+    "brand": "Himalaya"
   },
   {
     "id": "54",
@@ -714,7 +854,8 @@
     "inStock": true,
     "rating": 4.7,
     "reviewCount": 187,
-    "priceOnRequest": true
+    "priceOnRequest": true,
+    "brand": "Happilo"
   },
   {
     "id": "55",
@@ -729,7 +870,8 @@
     "inStock": true,
     "rating": 4.6,
     "reviewCount": 145,
-    "priceOnRequest": true
+    "priceOnRequest": true,
+    "brand": "Happilo"
   },
   {
     "id": "56",
@@ -743,7 +885,8 @@
     "description": "Golden seedless raisins. Sweet and naturally dried.",
     "inStock": true,
     "rating": 4.3,
-    "reviewCount": 78
+    "reviewCount": 78,
+    "brand": "Happilo"
   },
   {
     "id": "57",
@@ -757,7 +900,8 @@
     "description": "Smooth milk chocolate bar. Everyone's favorite treat.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 267
+    "reviewCount": 267,
+    "brand": "Cadbury"
   },
   {
     "id": "58",
@@ -771,7 +915,8 @@
     "description": "Rich dark chocolate with 70% cocoa. Bittersweet indulgence.",
     "inStock": true,
     "rating": 4.6,
-    "reviewCount": 134
+    "reviewCount": 134,
+    "brand": "Amul"
   },
   {
     "id": "59",
@@ -785,7 +930,8 @@
     "description": "Soft, juicy gulab jamun in sugar syrup. Traditional Indian sweet.",
     "inStock": true,
     "rating": 4.7,
-    "reviewCount": 189
+    "reviewCount": 189,
+    "brand": "Haldiram's"
   },
   {
     "id": "60",
@@ -799,7 +945,8 @@
     "description": "Farm-fresh eggs. Rich in protein and essential nutrients.",
     "inStock": true,
     "rating": 4.4,
-    "reviewCount": 156
+    "reviewCount": 156,
+    "brand": "Country Delight"
   },
   {
     "id": "61",
@@ -827,6 +974,124 @@
     "description": "Crunchy peanut butter with real peanut bits. High in protein.",
     "inStock": true,
     "rating": 4.5,
-    "reviewCount": 112
+    "reviewCount": 112,
+    "brand": "Pintola"
+  },
+  {
+    "id": "63",
+    "name": "Chicken Masala",
+    "price": 50,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/1090466848/photo/indian-spices-on-wooden-table.webp?a=1&b=1&s=612x612&w=0&k=20&c=R0v4gKxMNvL8s6daE4qb5kJCVBdKUoVECkDZRSWDcxk=",
+    "discount": "Popular",
+    "category": "Spices",
+    "description": "Authentic chicken masala blend. Perfect for chicken curry and biryani.",
+    "inStock": true,
+    "rating": 4.6,
+    "reviewCount": 198,
+    "brand": "Sakthi",
+    "brandGroup": "chicken_masala"
+  },
+  {
+    "id": "63b",
+    "name": "Chicken Masala",
+    "price": 45,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/1090466848/photo/indian-spices-on-wooden-table.webp?a=1&b=1&s=612x612&w=0&k=20&c=R0v4gKxMNvL8s6daE4qb5kJCVBdKUoVECkDZRSWDcxk=",
+    "discount": "Tasty",
+    "category": "Spices",
+    "description": "Rich and aromatic chicken masala. Traditional Tamil Nadu recipe.",
+    "inStock": true,
+    "rating": 4.5,
+    "reviewCount": 156,
+    "brand": "Aachi",
+    "brandGroup": "chicken_masala",
+    "isBrandVariant": true
+  },
+  {
+    "id": "63c",
+    "name": "Chicken Masala",
+    "price": 55,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/1090466848/photo/indian-spices-on-wooden-table.webp?a=1&b=1&s=612x612&w=0&k=20&c=R0v4gKxMNvL8s6daE4qb5kJCVBdKUoVECkDZRSWDcxk=",
+    "discount": "Premium",
+    "category": "Spices",
+    "description": "Premium chicken masala with whole spices blend.",
+    "inStock": false,
+    "rating": 4.4,
+    "reviewCount": 89,
+    "brand": "777",
+    "brandGroup": "chicken_masala",
+    "isBrandVariant": true
+  },
+  {
+    "id": "63d",
+    "name": "Chicken Masala",
+    "price": 48,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/1090466848/photo/indian-spices-on-wooden-table.webp?a=1&b=1&s=612x612&w=0&k=20&c=R0v4gKxMNvL8s6daE4qb5kJCVBdKUoVECkDZRSWDcxk=",
+    "discount": "Flavorful",
+    "category": "Spices",
+    "description": "Annapoorna chicken masala. Authentic South Indian spice mix.",
+    "inStock": true,
+    "rating": 4.3,
+    "reviewCount": 112,
+    "brand": "Annapoorna",
+    "brandGroup": "chicken_masala",
+    "isBrandVariant": true
+  },
+  {
+    "id": "64",
+    "name": "Sambar Powder",
+    "price": 55,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/1090466848/photo/indian-spices-on-wooden-table.webp?a=1&b=1&s=612x612&w=0&k=20&c=R0v4gKxMNvL8s6daE4qb5kJCVBdKUoVECkDZRSWDcxk=",
+    "discount": "Homestyle",
+    "category": "Spices",
+    "description": "Traditional sambar powder. Makes perfect South Indian sambar.",
+    "inStock": true,
+    "rating": 4.7,
+    "reviewCount": 234,
+    "brand": "Sakthi",
+    "brandGroup": "sambar_powder"
+  },
+  {
+    "id": "64b",
+    "name": "Sambar Powder",
+    "price": 50,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/1090466848/photo/indian-spices-on-wooden-table.webp?a=1&b=1&s=612x612&w=0&k=20&c=R0v4gKxMNvL8s6daE4qb5kJCVBdKUoVECkDZRSWDcxk=",
+    "discount": "Tasty",
+    "category": "Spices",
+    "description": "Aachi sambar powder. Rich and flavorful.",
+    "inStock": true,
+    "rating": 4.5,
+    "reviewCount": 178,
+    "brand": "Aachi",
+    "brandGroup": "sambar_powder",
+    "isBrandVariant": true
+  },
+  {
+    "id": "64c",
+    "name": "Sambar Powder",
+    "price": 52,
+    "unit": "100 g",
+    "emoji": "\ud83c\udf36\ufe0f",
+    "image": "https://media.istockphoto.com/id/1090466848/photo/indian-spices-on-wooden-table.webp?a=1&b=1&s=612x612&w=0&k=20&c=R0v4gKxMNvL8s6daE4qb5kJCVBdKUoVECkDZRSWDcxk=",
+    "discount": "Aromatic",
+    "category": "Spices",
+    "description": "MTR sambar powder. Premium quality spice blend.",
+    "inStock": true,
+    "rating": 4.4,
+    "reviewCount": 145,
+    "brand": "MTR",
+    "brandGroup": "sambar_powder",
+    "isBrandVariant": true
   }
 ]

@@ -12,9 +12,12 @@ import { useAuth } from '@/context/AuthContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const MENU_ITEMS = [
+  { icon: 'heart-outline', label: 'My Favorites', color: '#C62828', route: '/favorites' },
+  { icon: 'clipboard-list-outline', label: 'Order Templates', color: '#E65100', route: '/order-templates' },
   { icon: 'map-marker-outline', label: 'My Addresses', color: '#1B5E20', route: '/my-addresses' },
   { icon: 'wallet-outline', label: 'Wallet', color: '#00796B', route: '/wallet' },
   { icon: 'calendar-clock', label: 'Subscriptions', color: '#4527A0', route: '/subscription' },
+  { icon: 'swap-horizontal-circle-outline', label: 'Brand Suggestions', color: '#6A1B9A', route: '/brand-suggestions' },
   { icon: 'bell-outline', label: 'Notifications', color: '#E65100', route: '/notifications' },
   { icon: 'translate', label: 'Language', color: '#1565C0', route: '/language' },
   { icon: 'help-circle-outline', label: 'Help & Support', color: '#00796B', route: '/help-support' },

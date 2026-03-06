@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Order } from '@/types';
 import { loadOrders } from '@/src/utils/localJsonStorage';
 import productsData from '@/data/products.json';
+import { useCart } from '@/context/CartContext';
 
 const PRODUCT_IMAGES: Record<string, string> = {};
 for (const p of productsData) {
@@ -29,6 +30,7 @@ const STATUS_CONFIG: Record<string, { color: string; bg: string; icon: string }>
 export default function OrderDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { addToCart } = useCart();
   const [order, setOrder] = useState<Order | null>(null);
 
   useEffect(() => {
@@ -140,6 +142,9 @@ export default function OrderDetailScreen() {
               )}
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName}>{item.name}</Text>
+                {item.selectedBrand && (
+                  <Text style={styles.itemBrand}>{item.selectedBrand}</Text>
+                )}
                 <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
               </View>
               <Text style={styles.itemPrice}>{'\u20B9'}{item.price * item.quantity}</Text>
@@ -234,8 +239,14 @@ export default function OrderDetailScreen() {
         </View>
 
         {/* Reorder Button */}
-        {order.status === 'delivered' && (
-          <TouchableOpacity style={styles.reorderBtn}>
+        {(order.status === 'delivered' || order.status === 'cancelled' || order.status === 'rejected') && (
+          <TouchableOpacity style={styles.reorderBtn} onPress={() => {
+            for (const item of order.items) {
+              const product = productsData.find(p => p.id === item.id);
+              if (product) addToCart(product as any, item.quantity);
+            }
+            router.push('/(tabs)/cart');
+          }}>
             <Icon name="replay" size={18} color="#FFF" />
             <Text style={styles.reorderText}>Reorder</Text>
           </TouchableOpacity>
@@ -290,6 +301,7 @@ const styles = StyleSheet.create({
   itemEmoji: { fontSize: 24, marginRight: 10 },
   itemImage: { width: 36, height: 36, borderRadius: 6, marginRight: 10, backgroundColor: '#F7F7F7' },
   itemName: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
+  itemBrand: { fontSize: 11, fontWeight: '600', color: COLORS.primary, marginTop: 1 },
   itemUnit: { fontSize: 12, color: COLORS.text.muted },
   itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
 

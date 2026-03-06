@@ -1,0 +1,25 @@
+[
+  {
+    "id": "bs_001",
+    "orderId": "ORD1001",
+    "orderItemId": "63",
+    "originalBrand": "Sakthi",
+    "suggestedBrand": "Aachi",
+    "productName": "Chicken Masala",
+    "reason": "Sakthi Chicken Masala is currently out of stock. We have Aachi Chicken Masala available at a similar price.",
+    "status": "pending",
+    "createdAt": "2026-03-05T10:30:00.000Z"
+  },
+  {
+    "id": "bs_002",
+    "orderId": "ORD1002",
+    "orderItemId": "16",
+    "originalBrand": "Everest",
+    "suggestedBrand": "Sakthi",
+    "productName": "Turmeric Powder",
+    "reason": "Everest Turmeric Powder is not available today. Sakthi Turmeric Powder is a great alternative.",
+    "status": "accepted",
+    "createdAt": "2026-03-04T14:00:00.000Z",
+    "respondedAt": "2026-03-04T14:15:00.000Z"
+  }
+]

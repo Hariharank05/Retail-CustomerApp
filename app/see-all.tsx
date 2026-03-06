@@ -100,7 +100,7 @@ export default function SeeAllScreen() {
     switch (type) {
       case 'categories': return categoriesData;
       case 'stores': return storesData;
-      case 'products': return productsData;
+      case 'products': return productsData.filter(p => !p.isBrandVariant);
       default: return [];
     }
   };

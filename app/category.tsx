@@ -23,7 +23,7 @@ export default function CategoryScreen() {
 
   const [activeCategory, setActiveCategory] = useState(name || categoriesData[0]?.name);
 
-  const products = productsData.filter(p => p.category === activeCategory);
+  const products = productsData.filter(p => p.category === activeCategory && !p.isBrandVariant);
 
   const renderProduct = ({ item }: { item: any }) => {
     const cartItem = cartItems.find(i => i.id === item.id);

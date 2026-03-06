@@ -21,7 +21,7 @@ export default function SearchScreen() {
   const inputRef = useRef<TextInput>(null);
 
   const results = query.length > 0
-    ? productsData.filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
+    ? productsData.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) && !p.isBrandVariant)
     : [];
 
   const renderProduct = ({ item }: { item: any }) => {

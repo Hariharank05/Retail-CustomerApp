@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { CartItem, Order, OrderStatus, OrderTimeline, OrderType, Product, Quotation, Subscription, User } from '@/types';
+import type { BrandSuggestion, BrandSuggestionStatus, CartItem, Order, OrderStatus, OrderTemplate, OrderTemplateItem, OrderTimeline, OrderType, Product, Quotation, Subscription, User } from '@/types';
 import ordersSeedData from '@/data/orders.json';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsSeedData from '@/data/products.json';
@@ -10,6 +10,8 @@ const USERS_KEY = '@json_users';
 const PRODUCTS_KEY = '@json_products';
 const SUBSCRIPTIONS_KEY = '@json_subscriptions';
 const QUOTATIONS_KEY = '@json_quotations';
+const TEMPLATES_KEY = '@json_order_templates';
+const BRAND_SUGGESTIONS_KEY = '@json_brand_suggestions';
 
 export interface CartStorageState {
   cartItems: CartItem[];
@@ -279,6 +281,7 @@ export async function createAndStoreOrder(input: {
       price: item.price,
       quantity: item.quantity,
       unit: item.unit,
+      selectedBrand: item.selectedBrand,
     })),
     store: 'Fresh & More',
     storeId: '1',
@@ -328,5 +331,73 @@ export async function updateOrderStatus(
 
   orders[idx] = updated;
   await saveOrders(orders);
+  return updated;
+}
+
+export async function loadOrderTemplates(): Promise<OrderTemplate[]> {
+  const stored = await readJson<OrderTemplate[]>(TEMPLATES_KEY);
+  if (Array.isArray(stored)) return stored;
+  return [];
+}
+
+export async function saveOrderTemplates(templates: OrderTemplate[]): Promise<void> {
+  await writeJson(TEMPLATES_KEY, templates);
+}
+
+export async function createOrderTemplate(name: string, items: CartItem[]): Promise<OrderTemplate> {
+  const existing = await loadOrderTemplates();
+  const now = new Date().toISOString();
+  const template: OrderTemplate = {
+    id: `tmpl_${Date.now()}`,
+    name,
+    items: items.map(item => ({
+      productId: item.id,
+      productName: item.name,
+      emoji: item.emoji,
+      image: item.image,
+      quantity: item.quantity,
+      unit: item.unit,
+      price: item.price ?? 0,
+      isCustomItem: item.isCustomItem,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+  await saveOrderTemplates([template, ...existing]);
+  return template;
+}
+
+export async function deleteOrderTemplate(templateId: string): Promise<void> {
+  const existing = await loadOrderTemplates();
+  await saveOrderTemplates(existing.filter(t => t.id !== templateId));
+}
+
+// --- Brand Suggestions ---
+
+export async function loadBrandSuggestions(): Promise<BrandSuggestion[]> {
+  const stored = await readJson<BrandSuggestion[]>(BRAND_SUGGESTIONS_KEY);
+  if (Array.isArray(stored)) return stored;
+  return [];
+}
+
+export async function saveBrandSuggestions(suggestions: BrandSuggestion[]): Promise<void> {
+  await writeJson(BRAND_SUGGESTIONS_KEY, suggestions);
+}
+
+export async function respondToBrandSuggestion(
+  suggestionId: string,
+  status: BrandSuggestionStatus
+): Promise<BrandSuggestion | null> {
+  const suggestions = await loadBrandSuggestions();
+  const idx = suggestions.findIndex(s => s.id === suggestionId);
+  if (idx < 0) return null;
+
+  const updated: BrandSuggestion = {
+    ...suggestions[idx],
+    status,
+    respondedAt: new Date().toISOString(),
+  };
+  suggestions[idx] = updated;
+  await saveBrandSuggestions(suggestions);
   return updated;
 }

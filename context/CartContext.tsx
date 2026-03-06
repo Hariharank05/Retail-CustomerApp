@@ -81,7 +81,8 @@ interface CartContextType {
   setOrderType: (type: OrderType) => void;
   couponCode: string;
   discount: number;
-  addToCart: (product: Product, qty?: number, weight?: number) => void;
+  addToCart: (product: Product, qty?: number, weight?: number, brand?: string) => void;
+  addCustomItem: (name: string, quantity?: number, unit?: string) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   updateWeight: (productId: string, weightGrams: number) => void;
@@ -102,6 +103,7 @@ const CartContext = createContext<CartContextType>({
   couponCode: '',
   discount: 0,
   addToCart: () => {},
+  addCustomItem: () => {},
   removeFromCart: () => {},
   updateQuantity: () => {},
   updateWeight: () => {},
@@ -149,7 +151,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, [cartItems, selectedSlot, orderType, couponCode, discount]);
 
-  const addToCart = useCallback((product: Product, qty = 1, weight?: number) => {
+  const addToCart = useCallback((product: Product, qty = 1, weight?: number, brand?: string) => {
     setCartItems(prev => {
       const existing = prev.find(i => i.id === product.id);
       if (existing) {
@@ -159,8 +161,26 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       }
       const divisible = isDivisibleProduct(product.unit);
       const selectedWeight = weight ?? (divisible ? parseProductUnit(product.unit).baseValue : undefined);
-      return [...prev, { ...product, quantity: qty, selectedWeight }];
+      const selectedBrand = brand ?? product.brand;
+      return [...prev, { ...product, quantity: qty, selectedWeight, selectedBrand }];
     });
+  }, []);
+
+  const addCustomItem = useCallback((name: string, quantity = 1, unit = '1 pc') => {
+    const id = `custom_${Date.now()}`;
+    const item: CartItem = {
+      id,
+      name: name.trim(),
+      price: 0,
+      unit,
+      emoji: '\ud83d\udce6',
+      image: '',
+      category: 'Custom',
+      priceOnRequest: true,
+      quantity,
+      isCustomItem: true,
+    };
+    setCartItems(prev => [...prev, item]);
   }, []);
 
   const removeFromCart = useCallback((productId: string) => {
@@ -230,6 +250,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       couponCode,
       discount,
       addToCart,
+      addCustomItem,
       removeFromCart,
       updateQuantity,
       updateWeight,

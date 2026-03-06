@@ -2,12 +2,13 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, Image, StatusBar,
+  TextInput, Image, StatusBar, Alert, Modal,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart, parseProductUnit, isDivisibleProduct, getQuantityOptions, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
+import { createOrderTemplate } from '@/src/utils/localJsonStorage';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsData from '@/data/products.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,7 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 export default function CartScreen() {
   const router = useRouter();
   const {
-    cartItems, addToCart, updateQuantity, updateWeight, removeFromCart,
+    cartItems, addToCart, addCustomItem, updateQuantity, updateWeight, removeFromCart,
     getSubtotal, getTotal, getDeliveryFee,
     applyCoupon, couponCode, discount, selectedSlot, setSelectedSlot,
   } = useCart();
@@ -28,6 +29,9 @@ export default function CartScreen() {
 
   const [couponInput, setCouponInput] = useState('');
   const [couponMsg, setCouponMsg] = useState('');
+  const [customItemText, setCustomItemText] = useState('');
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [templateName, setTemplateName] = useState('');
 
   const handleCoupon = () => {
     const res = applyCoupon(couponInput.toUpperCase());
@@ -75,9 +79,18 @@ export default function CartScreen() {
               return (
                 <View key={item.id}>
                   <View style={styles.cartItem}>
-                    <Image source={{ uri: item.image }} style={styles.itemImage} />
+                    {item.isCustomItem ? (
+                      <View style={styles.customItemIcon}>
+                        <Icon name="text-box-outline" size={22} color={COLORS.primary} />
+                      </View>
+                    ) : (
+                      <Image source={{ uri: item.image }} style={styles.itemImage} />
+                    )}
                     <View style={styles.itemInfo}>
                       <Text style={styles.itemName}>{item.name}</Text>
+                      {item.selectedBrand && (
+                        <Text style={styles.itemBrand}>{item.selectedBrand}</Text>
+                      )}
                       <Text style={styles.itemUnit}>
                         {divisible && item.selectedWeight ? formatQuantityLabel(item.selectedWeight, info) : item.unit}
                         {' x '}{item.quantity}
@@ -121,6 +134,41 @@ export default function CartScreen() {
               );
             })}
           </ScrollView>
+        </View>
+
+        {/* Add Custom Item */}
+        <View style={styles.card}>
+          <Text style={styles.sectionLabel}>Add Custom Item</Text>
+          <Text style={styles.customHint}>Type any item you need (e.g., "1kg basmati rice", "Colgate toothpaste large")</Text>
+          <View style={styles.customRow}>
+            <TextInput
+              style={styles.customInput}
+              placeholder="Type item name or description..."
+              placeholderTextColor={COLORS.text.muted}
+              value={customItemText}
+              onChangeText={setCustomItemText}
+              returnKeyType="done"
+              onSubmitEditing={() => {
+                if (customItemText.trim()) {
+                  addCustomItem(customItemText.trim());
+                  setCustomItemText('');
+                }
+              }}
+            />
+            <TouchableOpacity
+              style={[styles.customAddBtn, !customItemText.trim() && styles.customAddBtnDisabled]}
+              onPress={() => {
+                if (customItemText.trim()) {
+                  addCustomItem(customItemText.trim());
+                  setCustomItemText('');
+                }
+              }}
+              disabled={!customItemText.trim()}
+            >
+              <Icon name="plus" size={18} color="#FFF" />
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.customNote}>Custom items will be sent to the store for pricing</Text>
         </View>
 
         {/* You might also like */}
@@ -209,6 +257,15 @@ export default function CartScreen() {
           )}
         </View>
 
+        {/* Save as Template */}
+        <TouchableOpacity style={styles.saveTemplateBtn} onPress={() => {
+          setTemplateName('');
+          setShowTemplateModal(true);
+        }}>
+          <Icon name="content-save-outline" size={18} color={COLORS.primary} />
+          <Text style={styles.saveTemplateText}>Save as Template</Text>
+        </TouchableOpacity>
+
         <View style={{ height: 16 }} />
       </ScrollView>
 
@@ -223,6 +280,40 @@ export default function CartScreen() {
           <Icon name="arrow-right" size={18} color="#FFF" />
         </TouchableOpacity>
       </View>
+
+      {/* Save Template Modal */}
+      <Modal visible={showTemplateModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Save as Template</Text>
+            <Text style={styles.modalSub}>Give your template a name</Text>
+            <TextInput
+              style={styles.modalInput}
+              placeholder='E.g., "Weekly Groceries"'
+              placeholderTextColor={COLORS.text.muted}
+              value={templateName}
+              onChangeText={setTemplateName}
+              autoFocus
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity style={styles.modalCancel} onPress={() => setShowTemplateModal(false)}>
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalSave, !templateName.trim() && styles.modalSaveDisabled]}
+                disabled={!templateName.trim()}
+                onPress={async () => {
+                  await createOrderTemplate(templateName.trim(), cartItems);
+                  setShowTemplateModal(false);
+                  Alert.alert('Template Saved!', `"${templateName.trim()}" saved with ${cartItems.length} items.`);
+                }}
+              >
+                <Text style={styles.modalSaveText}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -246,6 +337,7 @@ const styles = StyleSheet.create({
   itemImage: { width: 48, height: 48, borderRadius: RADIUS.md, marginRight: 12, backgroundColor: '#F7F7F7' },
   itemInfo: { flex: 1 },
   itemName: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
+  itemBrand: { fontSize: 11, fontWeight: '600', color: COLORS.primary, marginTop: 1 },
   itemUnit: { fontSize: 11, color: COLORS.text.muted, marginBottom: 2 },
   itemPrice: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   qtyControl: {
@@ -309,4 +401,32 @@ const styles = StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: 20,
   },
   checkoutText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
+
+  customHint: { fontSize: 12, color: COLORS.text.muted, marginBottom: 10, lineHeight: 17 },
+  customRow: { flexDirection: 'row', gap: 8 },
+  customInput: { flex: 1, borderWidth: 1.5, borderColor: COLORS.border, borderRadius: RADIUS.md, paddingHorizontal: 12, fontSize: 14, color: COLORS.text.primary },
+  customAddBtn: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center' },
+  customAddBtnDisabled: { backgroundColor: COLORS.border },
+  customNote: { fontSize: 11, color: COLORS.text.muted, fontStyle: 'italic', marginTop: 8 },
+  customItemIcon: { width: 48, height: 48, borderRadius: RADIUS.md, marginRight: 12, backgroundColor: '#EDE7F6', justifyContent: 'center', alignItems: 'center' },
+
+  saveTemplateBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    marginHorizontal: SPACING.base, marginTop: SPACING.base,
+    backgroundColor: '#FFF', borderRadius: RADIUS.full, paddingVertical: 12,
+    borderWidth: 1.5, borderColor: COLORS.primary,
+  },
+  saveTemplateText: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 30 },
+  modalCard: { backgroundColor: '#FFF', borderRadius: RADIUS.xl, padding: SPACING.lg, width: '100%' },
+  modalTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text.primary, marginBottom: 4 },
+  modalSub: { fontSize: 13, color: COLORS.text.muted, marginBottom: 16 },
+  modalInput: { borderWidth: 1.5, borderColor: COLORS.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: COLORS.text.primary, marginBottom: 20 },
+  modalActions: { flexDirection: 'row', gap: 10 },
+  modalCancel: { flex: 1, paddingVertical: 12, borderRadius: RADIUS.full, borderWidth: 1.5, borderColor: COLORS.border, alignItems: 'center' },
+  modalCancelText: { fontSize: 14, fontWeight: '700', color: COLORS.text.secondary },
+  modalSave: { flex: 1, paddingVertical: 12, borderRadius: RADIUS.full, backgroundColor: COLORS.primary, alignItems: 'center' },
+  modalSaveDisabled: { backgroundColor: COLORS.border },
+  modalSaveText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
 });
