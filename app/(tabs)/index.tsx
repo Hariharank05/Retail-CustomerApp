@@ -90,7 +90,7 @@ function ProductCard({ product }: { product: any }) {
   const { addToCart, cartItems, updateQuantity } = useCart();
   const cartItem = cartItems.find(i => i.id === product.id);
   const qty = cartItem?.quantity || 0;
-  const isPriceOnRequest = !!product.priceOnRequest || product.price == null;
+  const isPriceOnRequest = !!product.priceOnRequest || product.price == null || product.price === 0;
 
   return (
     <TouchableOpacity

@@ -51,6 +51,7 @@ export interface Store {
 
 export interface CartItem extends Product {
   quantity: number;
+  selectedWeight?: number; // Weight in grams for kg-based products (e.g., 250, 500, 750, 1000)
 }
 
 export interface DeliverySlot {

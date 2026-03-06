@@ -7,7 +7,7 @@ import {
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
-import { useCart } from '@/context/CartContext';
+import { useCart, parseProductUnit, isDivisibleProduct, getQuantityOptions, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsData from '@/data/products.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,7 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 export default function CartScreen() {
   const router = useRouter();
   const {
-    cartItems, addToCart, updateQuantity, removeFromCart,
+    cartItems, addToCart, updateQuantity, updateWeight, removeFromCart,
     getSubtotal, getTotal, getDeliveryFee,
     applyCoupon, couponCode, discount, selectedSlot, setSelectedSlot,
   } = useCart();
@@ -64,35 +64,62 @@ export default function CartScreen() {
         {/* Items */}
         <View style={[styles.card, cartItems.length > 4 && { maxHeight: 340 }]}>
           <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={cartItems.length > 4}>
-            {cartItems.map((item, index) => (
-              <View key={item.id}>
-                <View style={styles.cartItem}>
-                  <Image source={{ uri: item.image }} style={styles.itemImage} />
-                  <View style={styles.itemInfo}>
-                    <Text style={styles.itemName}>{item.name}</Text>
-                    <Text style={styles.itemUnit}>{item.unit}</Text>
-                    <Text style={styles.itemPrice}>
-                      {(item.priceOnRequest || item.price == null)
-                        ? 'Price on request'
-                        : `${'\u20B9'}${(item.price ?? 0) * item.quantity}`}
-                    </Text>
-                  </View>
-                  <View style={styles.qtyControl}>
-                    <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity - 1)} style={styles.qtyBtn}>
-                      <Icon name="minus" size={14} color="#FFF" />
+            {cartItems.map((item, index) => {
+              const info = parseProductUnit(item.unit);
+              const divisible = isDivisibleProduct(item.unit);
+              const options = getQuantityOptions(info);
+              const unitPrice = divisible && item.selectedWeight
+                ? calcSubunitPrice(item.price ?? 0, info.baseValue, item.selectedWeight)
+                : (item.price ?? 0);
+              const isPOR = item.priceOnRequest || item.price == null || item.price === 0;
+              return (
+                <View key={item.id}>
+                  <View style={styles.cartItem}>
+                    <Image source={{ uri: item.image }} style={styles.itemImage} />
+                    <View style={styles.itemInfo}>
+                      <Text style={styles.itemName}>{item.name}</Text>
+                      <Text style={styles.itemUnit}>
+                        {divisible && item.selectedWeight ? formatQuantityLabel(item.selectedWeight, info) : item.unit}
+                        {' x '}{item.quantity}
+                      </Text>
+                      {divisible && item.selectedWeight && options.length > 0 && (
+                        <View style={styles.weightChipsRow}>
+                          {options.map(opt => (
+                            <TouchableOpacity
+                              key={opt.value}
+                              style={[styles.weightMiniChip, item.selectedWeight === opt.value && styles.weightMiniChipActive]}
+                              onPress={() => updateWeight(item.id, opt.value)}
+                            >
+                              <Text style={[styles.weightMiniChipText, item.selectedWeight === opt.value && styles.weightMiniChipTextActive]}>
+                                {opt.label}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                      )}
+                      <Text style={styles.itemPrice}>
+                        {isPOR
+                          ? 'Price on request'
+                          : `${'\u20B9'}${unitPrice * item.quantity}`}
+                      </Text>
+                    </View>
+                    <View style={styles.qtyControl}>
+                      <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity - 1)} style={styles.qtyBtn}>
+                        <Icon name="minus" size={14} color="#FFF" />
+                      </TouchableOpacity>
+                      <Text style={styles.qtyText}>{item.quantity}</Text>
+                      <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity + 1)} style={styles.qtyBtn}>
+                        <Icon name="plus" size={14} color="#FFF" />
+                      </TouchableOpacity>
+                    </View>
+                    <TouchableOpacity onPress={() => removeFromCart(item.id)} style={styles.deleteBtn}>
+                      <Icon name="trash-can-outline" size={18} color={COLORS.status.error} />
                     </TouchableOpacity>
-                    <Text style={styles.qtyText}>{item.quantity}</Text>
-                    <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity + 1)} style={styles.qtyBtn}>
-                      <Icon name="plus" size={14} color="#FFF" />
-                    </TouchableOpacity>
                   </View>
-                  <TouchableOpacity onPress={() => removeFromCart(item.id)} style={styles.deleteBtn}>
-                    <Icon name="trash-can-outline" size={18} color={COLORS.status.error} />
-                  </TouchableOpacity>
+                  {index < cartItems.length - 1 && <View style={styles.divider} />}
                 </View>
-                {index < cartItems.length - 1 && <View style={styles.divider} />}
-              </View>
-            ))}
+              );
+            })}
           </ScrollView>
         </View>
 
@@ -229,6 +256,14 @@ const styles = StyleSheet.create({
   qtyBtn: { padding: 4 },
   qtyText: { fontSize: 13, fontWeight: '700', color: '#FFF', minWidth: 20, textAlign: 'center' },
   deleteBtn: { padding: 4 },
+  weightChipsRow: { flexDirection: 'row', gap: 4, marginTop: 4, marginBottom: 2 },
+  weightMiniChip: {
+    paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.sm,
+    borderWidth: 1, borderColor: COLORS.border, backgroundColor: '#F7F7F7',
+  },
+  weightMiniChipActive: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
+  weightMiniChipText: { fontSize: 10, fontWeight: '600', color: COLORS.text.muted },
+  weightMiniChipTextActive: { color: COLORS.primary, fontWeight: '700' },
   divider: { height: 1, backgroundColor: COLORS.divider, marginVertical: 4 },
 
   suggestBox: { marginHorizontal: SPACING.base, marginTop: SPACING.base, borderRadius: RADIUS.xl, padding: SPACING.base, backgroundColor: '#FFF', ...SHADOW.sm },

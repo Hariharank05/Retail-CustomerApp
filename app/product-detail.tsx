@@ -1,5 +1,5 @@
 // app/product-detail.tsx - Product Detail Screen (Blinkit-style)
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   Image, StatusBar,
@@ -7,20 +7,30 @@ import {
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
-import { useCart } from '@/context/CartContext';
+import { useCart, parseProductUnit, isDivisibleProduct, getQuantityOptions, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
 import productsData from '@/data/products.json';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ProductDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addToCart, cartItems, updateQuantity } = useCart();
+  const { addToCart, cartItems, updateQuantity, updateWeight } = useCart();
   const insets = useSafeAreaInsets();
 
   const product = productsData.find(p => p.id === id);
   const cartItem = cartItems.find(i => i.id === id);
   const qty = cartItem?.quantity || 0;
-  const isPriceOnRequest = !!product?.priceOnRequest || product?.price == null;
+  const isPriceOnRequest = !!product?.priceOnRequest || product?.price == null || product?.price === 0;
+
+  const unitInfo = product ? parseProductUnit(product.unit) : { type: 'fixed' as const, baseValue: 1, baseUnit: '' };
+  const divisible = product ? isDivisibleProduct(product.unit) : false;
+  const quantityOptions = getQuantityOptions(unitInfo);
+  const [selectedWeight, setSelectedWeight] = useState<number>(
+    cartItem?.selectedWeight ?? unitInfo.baseValue
+  );
+  const displayPrice = product && divisible && !isPriceOnRequest
+    ? calcSubunitPrice(product.price, unitInfo.baseValue, selectedWeight)
+    : product?.price ?? 0;
 
   const relatedProducts = productsData.filter(
     p => p.category === product?.category && p.id !== id
@@ -73,7 +83,7 @@ export default function ProductDetailScreen() {
 
           <View style={styles.priceRow}>
             <Text style={styles.price}>
-              {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${product.price}`}
+              {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${displayPrice}`}
             </Text>
             {product.rating && (
               <View style={styles.ratingRow}>
@@ -88,6 +98,34 @@ export default function ProductDetailScreen() {
             <Text style={styles.description}>{product.description}</Text>
           )}
 
+          {/* Quantity Selector for divisible products */}
+          {divisible && quantityOptions.length > 0 && (
+            <View style={styles.weightSection}>
+              <Text style={styles.weightLabel}>Select Quantity</Text>
+              <View style={styles.weightRow}>
+                {quantityOptions.map(opt => {
+                  const isActive = selectedWeight === opt.value;
+                  const optPrice = !isPriceOnRequest ? calcSubunitPrice(product.price, unitInfo.baseValue, opt.value) : 0;
+                  return (
+                    <TouchableOpacity
+                      key={opt.value}
+                      style={[styles.weightChip, isActive && styles.weightChipActive]}
+                      onPress={() => {
+                        setSelectedWeight(opt.value);
+                        if (qty > 0) updateWeight(product.id, opt.value);
+                      }}
+                    >
+                      <Text style={[styles.weightChipText, isActive && styles.weightChipTextActive]}>{opt.label}</Text>
+                      {!isPriceOnRequest && (
+                        <Text style={[styles.weightChipPrice, isActive && styles.weightChipPriceActive]}>{'\u20B9'}{optPrice}</Text>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
           {/* Quantity Control */}
           <View style={styles.qtySection}>
             <Text style={styles.qtyLabel}>Quantity</Text>
@@ -99,7 +137,7 @@ export default function ProductDetailScreen() {
                 <Icon name="minus" size={20} color={qty === 0 ? COLORS.text.muted : COLORS.primary} />
               </TouchableOpacity>
               <Text style={styles.qtyText}>{qty}</Text>
-              <TouchableOpacity style={styles.qtyBtn} onPress={() => addToCart(product as any)}>
+              <TouchableOpacity style={styles.qtyBtn} onPress={() => addToCart(product as any, 1, divisible ? selectedWeight : undefined)}>
                 <Icon name="plus" size={20} color={COLORS.primary} />
               </TouchableOpacity>
             </View>
@@ -145,14 +183,17 @@ export default function ProductDetailScreen() {
       <View style={[styles.stickyBar, { paddingBottom: SPACING.md + insets.bottom }]}>
         <View>
           <Text style={styles.stickyPrice}>
-            {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${product.price}`}
+            {isPriceOnRequest ? 'Price on request' : `${'\u20B9'}${displayPrice}`}
           </Text>
+          {divisible && (
+            <Text style={styles.stickyWeightLabel}>{formatQuantityLabel(selectedWeight, unitInfo)}</Text>
+          )}
           {product.discount && !isPriceOnRequest && (
-            <Text style={styles.stickyMrp}>MRP {'\u20B9'}{Math.round(product.price * 1.2)}</Text>
+            <Text style={styles.stickyMrp}>MRP {'\u20B9'}{Math.round(displayPrice * 1.2)}</Text>
           )}
         </View>
         {qty === 0 ? (
-          <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(product as any)}>
+          <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(product as any, 1, divisible ? selectedWeight : undefined)}>
             <Icon name="cart-plus" size={20} color="#FFF" />
             <Text style={styles.addToCartText}>{isPriceOnRequest ? 'Add for Quote' : 'Add to Cart'}</Text>
           </TouchableOpacity>
@@ -162,7 +203,7 @@ export default function ProductDetailScreen() {
               <Icon name="minus" size={18} color="#FFF" />
             </TouchableOpacity>
             <Text style={styles.stickyQtyText}>{qty} in cart</Text>
-            <TouchableOpacity onPress={() => addToCart(product as any)} style={styles.stickyQtyBtn}>
+            <TouchableOpacity onPress={() => addToCart(product as any, 1, divisible ? selectedWeight : undefined)} style={styles.stickyQtyBtn}>
               <Icon name="plus" size={18} color="#FFF" />
             </TouchableOpacity>
           </View>
@@ -211,6 +252,19 @@ const styles = StyleSheet.create({
   ratingText: { fontSize: 14, fontWeight: '700', color: COLORS.text.primary },
   reviewText: { fontSize: 12, color: COLORS.text.muted },
   description: { fontSize: 14, color: COLORS.text.secondary, lineHeight: 22, marginBottom: 20 },
+  weightSection: { marginBottom: 20 },
+  weightLabel: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary, marginBottom: 10 },
+  weightRow: { flexDirection: 'row', gap: 8 },
+  weightChip: {
+    flex: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 8,
+    borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: '#FFF',
+  },
+  weightChipActive: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
+  weightChipText: { fontSize: 14, fontWeight: '700', color: COLORS.text.secondary },
+  weightChipTextActive: { color: COLORS.primary },
+  weightChipPrice: { fontSize: 12, color: COLORS.text.muted, marginTop: 2 },
+  weightChipPriceActive: { color: COLORS.primary },
+  stickyWeightLabel: { fontSize: 12, color: COLORS.text.muted, marginTop: 1 },
   qtySection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   qtyLabel: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary },
   qtyRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },

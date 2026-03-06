@@ -7,7 +7,7 @@ import {
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
-import { useCart } from '@/context/CartContext';
+import { useCart, parseProductUnit, isDivisibleProduct, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useQuotations } from '@/context/QuotationContext';
 import deliverySlotsData from '@/data/deliverySlots.json';
@@ -28,7 +28,7 @@ export default function CheckoutScreen() {
 
   const isPriceOnRequestItem = (itemId: string) => {
     const product = productsData.find(p => p.id === itemId);
-    return !!product?.priceOnRequest || product?.price == null;
+    return !!product?.priceOnRequest || product?.price == null || product?.price === 0;
   };
 
   const hasPriceOnRequest = cartItems.some(item => isPriceOnRequestItem(item.id));
@@ -236,12 +236,20 @@ export default function CheckoutScreen() {
           </View>
           {cartItems.map(item => {
             const isPOR = isPriceOnRequestItem(item.id);
+            const info = parseProductUnit(item.unit);
+            const divisible = isDivisibleProduct(item.unit);
+            const unitPrice = divisible && item.selectedWeight
+              ? calcSubunitPrice(item.price ?? 0, info.baseValue, item.selectedWeight)
+              : (item.price ?? 0);
             return (
               <View key={item.id} style={styles.itemRow}>
                 <Image source={{ uri: item.image }} style={styles.itemImage} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.itemName}>{item.name}</Text>
-                  <Text style={styles.itemUnit}>{item.unit} x {item.quantity}</Text>
+                  <Text style={styles.itemUnit}>
+                    {divisible && item.selectedWeight ? formatQuantityLabel(item.selectedWeight, info) : item.unit}
+                    {' x '}{item.quantity}
+                  </Text>
                   {isPOR && (
                     <View style={styles.porBadge}>
                       <Text style={styles.porBadgeText}>Price on Request</Text>
@@ -251,7 +259,7 @@ export default function CheckoutScreen() {
                 <Text style={[styles.itemPrice, isPOR && styles.itemPriceEstimate]}>
                   {isPOR
                     ? 'Price on request'
-                    : `${'\u20B9'}${(item.price ?? 0) * item.quantity}`}
+                    : `${'\u20B9'}${unitPrice * item.quantity}`}
                 </Text>
               </View>
             );
