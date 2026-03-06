@@ -313,6 +313,54 @@
     ]
   },
   {
+    "id": "ORD0997",
+    "items": [
+      {
+        "id": "5",
+        "name": "Rice",
+        "emoji": "\ud83c\udf5a",
+        "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80",
+        "price": 75,
+        "quantity": 3,
+        "unit": "1 kg"
+      },
+      {
+        "id": "9",
+        "name": "Paneer",
+        "emoji": "\ud83e\uddc0",
+        "image": "https://images.unsplash.com/photo-1631452180539-96aca7d48617?auto=format&fit=crop&w=400&q=80",
+        "price": 120,
+        "quantity": 2,
+        "unit": "200 g"
+      }
+    ],
+    "store": "Green Basket",
+    "storeId": "3",
+    "status": "rejected",
+    "rejectionReason": "Sorry, we are unable to fulfill this order. The requested items are currently out of stock.",
+    "total": 465,
+    "subtotal": 465,
+    "deliveryFee": 0,
+    "discount": 0,
+    "deliverySlot": "Morning",
+    "deliveryAddress": "42, Anna Nagar, Coimbatore",
+    "createdAt": "2026-02-26T09:30:00Z",
+    "timeline": [
+      {
+        "status": "Order Placed",
+        "time": "9:30 AM",
+        "description": "Your order has been placed successfully",
+        "completed": true
+      },
+      {
+        "status": "Rejected",
+        "time": "9:45 AM",
+        "description": "Sorry, we are unable to fulfill this order. The requested items are currently out of stock.",
+        "completed": true
+      }
+    ]
+  },
+  {
     "id": "ORD0995",
     "items": [
       {

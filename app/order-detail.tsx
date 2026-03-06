@@ -23,6 +23,7 @@ const STATUS_CONFIG: Record<string, { color: string; bg: string; icon: string }>
   preparing: { color: COLORS.status.warning, bg: '#FFF3E0', icon: 'food' },
   confirmed: { color: COLORS.secondary, bg: '#E0F2F1', icon: 'clipboard-check' },
   cancelled: { color: COLORS.status.error, bg: '#FFEBEE', icon: 'close-circle' },
+  rejected: { color: '#C62828', bg: '#FFEBEE', icon: 'cancel' },
 };
 
 export default function OrderDetailScreen() {
@@ -101,6 +102,17 @@ export default function OrderDetailScreen() {
             </TouchableOpacity>
           )}
         </View>
+
+        {/* Rejection Reason */}
+        {order.status === 'rejected' && order.rejectionReason && (
+          <View style={styles.rejectionCard}>
+            <Icon name="information-outline" size={20} color="#C62828" />
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Text style={styles.rejectionTitle}>Reason for Rejection</Text>
+              <Text style={styles.rejectionText}>{order.rejectionReason}</Text>
+            </View>
+          </View>
+        )}
 
         {/* Store Info */}
         <View style={styles.section}>
@@ -343,4 +355,13 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   reorderText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+
+  rejectionCard: {
+    flexDirection: 'row', alignItems: 'flex-start',
+    backgroundColor: '#FFEBEE', borderRadius: RADIUS.lg,
+    padding: SPACING.base, marginHorizontal: SPACING.base, marginBottom: 4,
+    borderWidth: 1, borderColor: '#FFCDD2',
+  },
+  rejectionTitle: { fontSize: 14, fontWeight: '700', color: '#C62828', marginBottom: 2 },
+  rejectionText: { fontSize: 13, color: '#D32F2F', lineHeight: 19 },
 });

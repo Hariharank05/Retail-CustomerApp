@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { CartItem, Order, OrderTimeline, OrderType, Product, Quotation, Subscription, User } from '@/types';
+import type { CartItem, Order, OrderStatus, OrderTimeline, OrderType, Product, Quotation, Subscription, User } from '@/types';
 import ordersSeedData from '@/data/orders.json';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsSeedData from '@/data/products.json';
@@ -298,4 +298,35 @@ export async function createAndStoreOrder(input: {
 
   await saveOrders([order, ...existing]);
   return order;
+}
+
+export async function updateOrderStatus(
+  orderId: string,
+  status: OrderStatus,
+  rejectionReason?: string
+): Promise<Order | null> {
+  const orders = await loadOrders();
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx < 0) return null;
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+  const updated = { ...orders[idx], status };
+
+  if (status === 'rejected') {
+    if (rejectionReason) updated.rejectionReason = rejectionReason;
+    const timeline = updated.timeline || [];
+    const rejectedStep: OrderTimeline = {
+      status: 'Rejected',
+      time: timeStr,
+      description: rejectionReason || 'Order rejected by store',
+      completed: true,
+    };
+    updated.timeline = [...timeline, rejectedStep];
+  }
+
+  orders[idx] = updated;
+  await saveOrders(orders);
+  return updated;
 }

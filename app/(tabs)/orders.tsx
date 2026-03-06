@@ -27,6 +27,7 @@ const STATUS_COLORS: Record<string, string> = {
   out_for_delivery: '#00796B',
   delivered: '#2E7D32',
   cancelled: '#D32F2F',
+  rejected: '#C62828',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -36,6 +37,7 @@ const STATUS_LABELS: Record<string, string> = {
   out_for_delivery: 'ON THE WAY',
   delivered: 'DELIVERED',
   cancelled: 'CANCELLED',
+  rejected: 'REJECTED',
 };
 
 function formatDate(dateStr: string) {
