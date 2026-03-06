@@ -18,35 +18,48 @@ const ITEM_HEIGHT = 20;
 const CYCLE_DURATION = 2000;
 
 export default function AnimatedSearchPlaceholder() {
-  const [index, setIndex] = useState(0);
+  const indexRef = useRef(0);
+  const [currentText, setCurrentText] = useState(PLACEHOLDER_ITEMS[0]);
+  const [nextText, setNextText] = useState(PLACEHOLDER_ITEMS[1]);
   const slideAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const interval = setInterval(() => {
       Animated.timing(slideAnim, {
-        toValue: -ITEM_HEIGHT,
-        duration: 350,
+        toValue: 1,
+        duration: 400,
         useNativeDriver: true,
       }).start(() => {
-        setIndex(prev => (prev + 1) % PLACEHOLDER_ITEMS.length);
+        const nextIdx = (indexRef.current + 1) % PLACEHOLDER_ITEMS.length;
+        const afterNext = (nextIdx + 1) % PLACEHOLDER_ITEMS.length;
+        indexRef.current = nextIdx;
         slideAnim.setValue(0);
+        setCurrentText(PLACEHOLDER_ITEMS[nextIdx]);
+        setNextText(PLACEHOLDER_ITEMS[afterNext]);
       });
     }, CYCLE_DURATION);
 
     return () => clearInterval(interval);
   }, [slideAnim]);
 
-  const currentIndex = index;
-  const nextIndex = (index + 1) % PLACEHOLDER_ITEMS.length;
+  const currentTranslateY = slideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -ITEM_HEIGHT],
+  });
 
-  const opacity = slideAnim.interpolate({
-    inputRange: [-ITEM_HEIGHT, -ITEM_HEIGHT * 0.3, 0],
-    outputRange: [0, 1, 1],
+  const currentOpacity = slideAnim.interpolate({
+    inputRange: [0, 0.7, 1],
+    outputRange: [1, 1, 0],
+  });
+
+  const nextTranslateY = slideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [ITEM_HEIGHT, 0],
   });
 
   const nextOpacity = slideAnim.interpolate({
-    inputRange: [-ITEM_HEIGHT, -ITEM_HEIGHT * 0.5, 0],
-    outputRange: [1, 0, 0],
+    inputRange: [0, 0.3, 1],
+    outputRange: [0, 0, 1],
   });
 
   return (
@@ -55,33 +68,26 @@ export default function AnimatedSearchPlaceholder() {
         style={[
           styles.text,
           {
-            transform: [{ translateY: slideAnim }],
-            opacity,
+            transform: [{ translateY: currentTranslateY }],
+            opacity: currentOpacity,
           },
         ]}
         numberOfLines={1}
       >
-        {PLACEHOLDER_ITEMS[currentIndex]}
+        {currentText}
       </Animated.Text>
       <Animated.Text
         style={[
           styles.text,
           styles.nextText,
           {
-            transform: [
-              {
-                translateY: slideAnim.interpolate({
-                  inputRange: [-ITEM_HEIGHT, 0],
-                  outputRange: [0, ITEM_HEIGHT],
-                }),
-              },
-            ],
+            transform: [{ translateY: nextTranslateY }],
             opacity: nextOpacity,
           },
         ]}
         numberOfLines={1}
       >
-        {PLACEHOLDER_ITEMS[nextIndex]}
+        {nextText}
       </Animated.Text>
     </View>
   );

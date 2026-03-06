@@ -201,9 +201,15 @@ export default function HomeScreen() {
                 <Text style={styles.walletText}>{'\u20B9'}0</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} style={styles.headerIconBtn}>
-                <View style={styles.profileIcon}>
-                  <Icon name="account" size={20} color="#FFF" />
-                </View>
+                {user?.avatar ? (
+                  <View style={styles.profileIconWrap}>
+                    <Image source={{ uri: user.avatar }} style={styles.profileIconImg} resizeMode="cover" />
+                  </View>
+                ) : (
+                  <View style={styles.profileIcon}>
+                    <Icon name="account" size={20} color="#FFF" />
+                  </View>
+                )}
               </TouchableOpacity>
             </View>
           </View>
@@ -401,14 +407,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.6)',
-    borderRadius: 21,
-    paddingRight: 10,
-    gap: 4,
+    borderRadius: 17,
+    paddingRight: 8,
+    gap: 2,
   },
   walletIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -424,6 +430,16 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.text.primary,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  profileIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  profileIconImg: {
+    width: 40,
+    height: 40,
   },
   searchBar: {
     flexDirection: 'row',

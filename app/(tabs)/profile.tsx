@@ -2,7 +2,7 @@
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  StatusBar,
+  StatusBar, Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
@@ -38,17 +38,23 @@ export default function ProfileScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* User Card */}
         <View style={styles.userCard}>
-          <LinearGradient colors={COLORS.gradient.primary} style={styles.avatarCircle}>
-            <Text style={styles.avatarText}>
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
-            </Text>
-          </LinearGradient>
+          {user?.avatar ? (
+            <View style={styles.avatarWrap}>
+              <Image source={{ uri: user.avatar }} style={styles.avatarImg} resizeMode="cover" />
+            </View>
+          ) : (
+            <LinearGradient colors={COLORS.gradient.primary} style={styles.avatarCircle}>
+              <Text style={styles.avatarText}>
+                {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+              </Text>
+            </LinearGradient>
+          )}
           <View style={styles.userInfo}>
             <Text style={styles.userName}>{user?.name || 'Customer'}</Text>
             <Text style={styles.userPhone}>{user?.phone ? `+91 ${user.phone}` : ''}</Text>
             {user?.email && <Text style={styles.userEmail}>{user.email}</Text>}
           </View>
-          <TouchableOpacity style={styles.editBtn}>
+          <TouchableOpacity style={styles.editBtn} onPress={() => router.push('/edit-profile' as any)}>
             <Icon name="pencil-outline" size={18} color={COLORS.primary} />
           </TouchableOpacity>
         </View>
@@ -119,6 +125,13 @@ const styles = StyleSheet.create({
   avatarCircle: {
     width: 56, height: 56, borderRadius: 28,
     justifyContent: 'center', alignItems: 'center', marginRight: 14,
+  },
+  avatarWrap: {
+    width: 56, height: 56, borderRadius: 28, marginRight: 14,
+    overflow: 'hidden',
+  },
+  avatarImg: {
+    width: 56, height: 56,
   },
   avatarText: { fontSize: 24, fontWeight: '800', color: '#FFF' },
   userInfo: { flex: 1 },

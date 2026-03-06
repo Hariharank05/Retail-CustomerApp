@@ -1,5 +1,5 @@
 // src/components/OfferBanners.tsx
-import { COLORS, RADIUS, SHADOW, SPACING } from '@/src/utils/theme';
+import { COLORS, RADIUS, SPACING } from '@/src/utils/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -8,8 +8,8 @@ import {
 } from 'react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const BANNER_GAP = 16;
-const BANNER_WIDTH = SCREEN_WIDTH - SPACING.base * 2 - BANNER_GAP;
+const BANNER_GAP = 12;
+const BANNER_WIDTH = SCREEN_WIDTH - SPACING.base * 2;
 const SNAP_INTERVAL = BANNER_WIDTH + BANNER_GAP;
 const AUTO_SCROLL_INTERVAL = 3500;
 
@@ -189,14 +189,12 @@ const styles = StyleSheet.create({
     marginRight: BANNER_GAP,
     borderRadius: RADIUS.lg,
     overflow: 'hidden',
-    ...SHADOW.sm,
   },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.base,
-    borderRadius: RADIUS.lg,
-    minHeight: 110,
+    minHeight: 120,
   },
   bannerContent: {
     flex: 1,
