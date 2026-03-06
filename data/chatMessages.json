@@ -1,0 +1,45 @@
+[
+  {
+    "id": "msg_1",
+    "orderId": "ORD1001",
+    "sender": "shop",
+    "type": "text",
+    "content": "Hi! Your tomatoes are fresh from today's stock. Starting to pack now.",
+    "timestamp": "2025-12-20T10:52:00.000Z",
+    "senderName": "KS Palamuthir Nilayam"
+  },
+  {
+    "id": "msg_2",
+    "orderId": "ORD1001",
+    "sender": "customer",
+    "type": "text",
+    "content": "Thanks! Please pack onions separately.",
+    "timestamp": "2025-12-20T10:53:00.000Z"
+  },
+  {
+    "id": "msg_3",
+    "orderId": "ORD1001",
+    "sender": "shop",
+    "type": "voice",
+    "content": "0:12",
+    "timestamp": "2025-12-20T10:55:00.000Z",
+    "senderName": "KS Palamuthir Nilayam"
+  },
+  {
+    "id": "msg_4",
+    "orderId": "ORD1001",
+    "sender": "customer",
+    "type": "text",
+    "content": "Ok sounds good",
+    "timestamp": "2025-12-20T10:56:00.000Z"
+  },
+  {
+    "id": "msg_5",
+    "orderId": "ORD1002",
+    "sender": "shop",
+    "type": "text",
+    "content": "Your order is being prepared. We'll notify you when it's ready!",
+    "timestamp": "2025-12-19T14:30:00.000Z",
+    "senderName": "KS Palamuthir Nilayam"
+  }
+]

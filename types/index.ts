@@ -245,3 +245,13 @@ export interface BrandSuggestion {
   createdAt: string;
   respondedAt?: string;
 }
+
+export interface ChatMessage {
+  id: string;
+  orderId: string;
+  sender: 'customer' | 'shop';
+  type: 'text' | 'voice';
+  content: string;           // text content or voice duration label (e.g. "0:12")
+  timestamp: string;         // ISO string
+  senderName?: string;       // shop display name
+}

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { BrandSuggestion, BrandSuggestionStatus, CartItem, Order, OrderStatus, OrderTemplate, OrderTemplateItem, OrderTimeline, OrderType, Product, Quotation, Subscription, User } from '@/types';
+import type { BrandSuggestion, BrandSuggestionStatus, CartItem, ChatMessage, Order, OrderStatus, OrderTemplate, OrderTemplateItem, OrderTimeline, OrderType, Product, Quotation, Subscription, User } from '@/types';
 import ordersSeedData from '@/data/orders.json';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsSeedData from '@/data/products.json';
@@ -12,6 +12,7 @@ const SUBSCRIPTIONS_KEY = '@json_subscriptions';
 const QUOTATIONS_KEY = '@json_quotations';
 const TEMPLATES_KEY = '@json_order_templates';
 const BRAND_SUGGESTIONS_KEY = '@json_brand_suggestions';
+const CHAT_MESSAGES_KEY = '@json_chat_messages';
 
 export interface CartStorageState {
   cartItems: CartItem[];
@@ -400,4 +401,28 @@ export async function respondToBrandSuggestion(
   suggestions[idx] = updated;
   await saveBrandSuggestions(suggestions);
   return updated;
+}
+
+// --- Chat Messages ---
+
+export async function loadChatMessages(orderId: string): Promise<ChatMessage[]> {
+  const stored = await readJson<ChatMessage[]>(CHAT_MESSAGES_KEY);
+  if (!Array.isArray(stored)) return [];
+  return stored.filter(m => m.orderId === orderId);
+}
+
+export async function loadAllChatMessages(): Promise<ChatMessage[]> {
+  const stored = await readJson<ChatMessage[]>(CHAT_MESSAGES_KEY);
+  if (Array.isArray(stored)) return stored;
+  return [];
+}
+
+export async function saveChatMessages(messages: ChatMessage[]): Promise<void> {
+  await writeJson(CHAT_MESSAGES_KEY, messages);
+}
+
+export async function addChatMessage(message: ChatMessage): Promise<ChatMessage> {
+  const all = await loadAllChatMessages();
+  await saveChatMessages([...all, message]);
+  return message;
 }
