@@ -52,11 +52,14 @@ export interface Store {
   deliveryFee?: number;
 }
 
+export type CutType = 'small_pieces' | 'slices' | 'cubes' | 'long_cuts' | 'grated';
+
 export interface CartItem extends Product {
   quantity: number;
   selectedWeight?: number; // Weight in grams for kg-based products (e.g., 250, 500, 750, 1000)
   isCustomItem?: boolean; // Free-text custom item added by customer
   selectedBrand?: string; // Brand chosen by customer (e.g., "Sakthi")
+  cutType?: CutType; // Cutting preference for vegetables/fruits
 }
 
 export interface OrderTemplate {
@@ -125,6 +128,7 @@ export interface OrderItem {
   quantity: number;
   unit: string;
   selectedBrand?: string;
+  cutType?: CutType;
 }
 
 export type OrderStatus = 'placed' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'rejected';

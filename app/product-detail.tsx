@@ -9,6 +9,8 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart, parseProductUnit, isDivisibleProduct, getQuantityOptions, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
 import productsData from '@/data/products.json';
+import { CUT_TYPE_OPTIONS, CUTTABLE_CATEGORIES } from '@/data/cutTypes';
+import type { CutType } from '@/types';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFavorites } from '@/context/FavoritesContext';
 
@@ -48,6 +50,10 @@ export default function ProductDetailScreen() {
   const quantityOptions = getQuantityOptions(unitInfo);
   const [selectedWeight, setSelectedWeight] = useState<number>(
     cartItem?.selectedWeight ?? unitInfo.baseValue
+  );
+  const isCuttable = product ? CUTTABLE_CATEGORIES.includes(product.category) : false;
+  const [selectedCutType, setSelectedCutType] = useState<CutType | undefined>(
+    cartItem?.cutType
   );
   const displayPrice = activeProduct && divisible && !isPriceOnRequest
     ? calcSubunitPrice(activeProduct.price, unitInfo.baseValue, selectedWeight)
@@ -189,6 +195,39 @@ export default function ProductDetailScreen() {
             </View>
           )}
 
+          {/* Cut & Ready Selector */}
+          {isCuttable && (
+            <View style={styles.cutSection}>
+              <Text style={styles.cutLabel}>{'\uD83D\uDD2A'} Cut & Ready</Text>
+              <Text style={styles.cutSubLabel}>Optional - get it pre-cut, ready to cook</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cutRow}>
+                <TouchableOpacity
+                  style={[styles.cutChip, !selectedCutType && styles.cutChipActive]}
+                  onPress={() => setSelectedCutType(undefined)}
+                >
+                  <Text style={[styles.cutChipText, !selectedCutType && styles.cutChipTextActive]}>No Cut</Text>
+                </TouchableOpacity>
+                {CUT_TYPE_OPTIONS.map(opt => {
+                  const isActive = selectedCutType === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      style={[styles.cutChip, isActive && styles.cutChipActive]}
+                      onPress={() => setSelectedCutType(opt.id)}
+                    >
+                      <Text style={[styles.cutChipText, isActive && styles.cutChipTextActive]}>
+                        {opt.emoji} {opt.label}
+                      </Text>
+                      <Text style={[styles.cutChipPrice, isActive && styles.cutChipPriceActive]}>
+                        +{'\u20B9'}{opt.fee}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
+
           {/* Quantity Control */}
           <View style={styles.qtySection}>
             <Text style={styles.qtyLabel}>Quantity</Text>
@@ -200,7 +239,7 @@ export default function ProductDetailScreen() {
                 <Icon name="minus" size={20} color={qty === 0 ? COLORS.text.muted : COLORS.primary} />
               </TouchableOpacity>
               <Text style={styles.qtyText}>{qty}</Text>
-              <TouchableOpacity style={styles.qtyBtn} onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand)}>
+              <TouchableOpacity style={styles.qtyBtn} onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand, selectedCutType)}>
                 <Icon name="plus" size={20} color={COLORS.primary} />
               </TouchableOpacity>
             </View>
@@ -259,7 +298,7 @@ export default function ProductDetailScreen() {
           )}
         </View>
         {qty === 0 ? (
-          <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand)}>
+          <TouchableOpacity style={styles.addToCartBtn} onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand, selectedCutType)}>
             <Icon name="cart-plus" size={20} color="#FFF" />
             <Text style={styles.addToCartText}>{isPriceOnRequest ? 'Add for Quote' : 'Add to Cart'}</Text>
           </TouchableOpacity>
@@ -269,7 +308,7 @@ export default function ProductDetailScreen() {
               <Icon name="minus" size={18} color="#FFF" />
             </TouchableOpacity>
             <Text style={styles.stickyQtyText}>{qty} in cart</Text>
-            <TouchableOpacity onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand)} style={styles.stickyQtyBtn}>
+            <TouchableOpacity onPress={() => addToCart(activeProduct as any, 1, divisible ? selectedWeight : undefined, (activeProduct as any)?.brand, selectedCutType)} style={styles.stickyQtyBtn}>
               <Icon name="plus" size={18} color="#FFF" />
             </TouchableOpacity>
           </View>
@@ -346,6 +385,21 @@ const styles = StyleSheet.create({
   weightChipTextActive: { color: COLORS.primary },
   weightChipPrice: { fontSize: 12, color: COLORS.text.muted, marginTop: 2 },
   weightChipPriceActive: { color: COLORS.primary },
+
+  cutSection: { marginBottom: 20 },
+  cutLabel: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary, marginBottom: 2 },
+  cutSubLabel: { fontSize: 12, color: COLORS.text.muted, marginBottom: 10 },
+  cutRow: { flexDirection: 'row', gap: 8 },
+  cutChip: {
+    alignItems: 'center', paddingVertical: 8, paddingHorizontal: 14,
+    borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: '#FFF',
+  },
+  cutChipActive: { borderColor: '#FF7043', backgroundColor: '#FFF3E0' },
+  cutChipText: { fontSize: 13, fontWeight: '700', color: COLORS.text.secondary },
+  cutChipTextActive: { color: '#E65100' },
+  cutChipPrice: { fontSize: 11, color: COLORS.text.muted, marginTop: 2 },
+  cutChipPriceActive: { color: '#E65100' },
+
   stickyWeightLabel: { fontSize: 12, color: COLORS.text.muted, marginTop: 1 },
   qtySection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   qtyLabel: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary },

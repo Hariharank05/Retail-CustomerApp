@@ -346,6 +346,30 @@ export default function HomeScreen() {
           </LinearGradient>
         </TouchableOpacity>
 
+        {/* ===== CUT & READY BANNER ===== */}
+        <TouchableOpacity style={styles.cutReadyBanner} onPress={() => router.push('/cut-and-ready')} activeOpacity={0.9}>
+          <LinearGradient colors={['#FF8A65', '#FF7043']} style={styles.cutReadyGrad}>
+            <Text style={styles.cutReadyIcon}>{'\uD83D\uDD2A'}</Text>
+            <View style={{ flex: 1, marginLeft: 14 }}>
+              <Text style={styles.cutReadyTitle}>Cut & Ready</Text>
+              <Text style={styles.cutReadyDesc}>Order pre-cut vegetables & fruits, ready to cook!</Text>
+            </View>
+            <Icon name="chevron-right" size={20} color="#FFF" />
+          </LinearGradient>
+        </TouchableOpacity>
+
+        {/* ===== DISH PACKS BANNER ===== */}
+        <TouchableOpacity style={styles.dishPacksBanner} onPress={() => router.push('/dish-packs')} activeOpacity={0.9}>
+          <LinearGradient colors={['#66BB6A', '#43A047']} style={styles.dishPacksGrad}>
+            <Text style={styles.dishPacksIcon}>{'\uD83C\uDF71'}</Text>
+            <View style={{ flex: 1, marginLeft: 14 }}>
+              <Text style={styles.dishPacksTitle}>Dish Packs</Text>
+              <Text style={styles.dishPacksDesc}>Sambar, Biryani, Fruit Salad & more - all veggies in one pack!</Text>
+            </View>
+            <Icon name="chevron-right" size={20} color="#FFF" />
+          </LinearGradient>
+        </TouchableOpacity>
+
       </ScrollView>
     </View>
   );
@@ -533,4 +557,16 @@ const styles = StyleSheet.create({
   subIcon: { fontSize: 32 },
   subTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', marginBottom: 3 },
   subDesc: { fontSize: 12, color: 'rgba(255,255,255,0.85)' },
+
+  cutReadyBanner: { marginHorizontal: SPACING.base, marginBottom: SPACING.base, borderRadius: RADIUS.lg, overflow: 'hidden' },
+  cutReadyGrad: { flexDirection: 'row', alignItems: 'center', padding: SPACING.base },
+  cutReadyIcon: { fontSize: 32 },
+  cutReadyTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', marginBottom: 3 },
+  cutReadyDesc: { fontSize: 12, color: 'rgba(255,255,255,0.85)' },
+
+  dishPacksBanner: { marginHorizontal: SPACING.base, marginBottom: SPACING.base, borderRadius: RADIUS.lg, overflow: 'hidden' },
+  dishPacksGrad: { flexDirection: 'row', alignItems: 'center', padding: SPACING.base },
+  dishPacksIcon: { fontSize: 32 },
+  dishPacksTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', marginBottom: 3 },
+  dishPacksDesc: { fontSize: 12, color: 'rgba(255,255,255,0.85)' },
 });

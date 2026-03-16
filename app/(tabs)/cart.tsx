@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router';
 import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart, parseProductUnit, isDivisibleProduct, getQuantityOptions, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
 import { createOrderTemplate } from '@/src/utils/localJsonStorage';
+import { getCutLabel, getCutFee } from '@/data/cutTypes';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsData from '@/data/products.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -110,10 +111,15 @@ export default function CartScreen() {
                           ))}
                         </View>
                       )}
+                      {item.cutType && (
+                        <View style={styles.cutBadge}>
+                          <Text style={styles.cutBadgeText}>{getCutLabel(item.cutType)} (+{'\u20B9'}{getCutFee(item.cutType)})</Text>
+                        </View>
+                      )}
                       <Text style={styles.itemPrice}>
                         {isPOR
                           ? 'Price on request'
-                          : `${'\u20B9'}${unitPrice * item.quantity}`}
+                          : `${'\u20B9'}${unitPrice * item.quantity + getCutFee(item.cutType) * item.quantity}`}
                       </Text>
                     </View>
                     <View style={styles.qtyControl}>
@@ -356,6 +362,12 @@ const styles = StyleSheet.create({
   weightMiniChipActive: { borderColor: COLORS.primary, backgroundColor: '#EAF7EB' },
   weightMiniChipText: { fontSize: 10, fontWeight: '600', color: COLORS.text.muted },
   weightMiniChipTextActive: { color: COLORS.primary, fontWeight: '700' },
+  cutBadge: {
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start',
+    backgroundColor: '#FFF3E0', borderRadius: RADIUS.sm,
+    paddingHorizontal: 6, paddingVertical: 2, marginTop: 3,
+  },
+  cutBadgeText: { fontSize: 10, fontWeight: '700', color: '#E65100' },
   divider: { height: 1, backgroundColor: COLORS.divider, marginVertical: 4 },
 
   suggestBox: { marginHorizontal: SPACING.base, marginTop: SPACING.base, borderRadius: RADIUS.xl, padding: SPACING.base, backgroundColor: '#FFF', ...SHADOW.sm },

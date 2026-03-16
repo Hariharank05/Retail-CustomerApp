@@ -283,6 +283,7 @@ export async function createAndStoreOrder(input: {
       quantity: item.quantity,
       unit: item.unit,
       selectedBrand: item.selectedBrand,
+      cutType: item.cutType,
     })),
     store: 'Fresh & More',
     storeId: '1',

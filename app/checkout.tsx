@@ -10,6 +10,7 @@ import { COLORS, SPACING, RADIUS, SHADOW } from '@/src/utils/theme';
 import { useCart, parseProductUnit, isDivisibleProduct, formatQuantityLabel, calcSubunitPrice } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useQuotations } from '@/context/QuotationContext';
+import { getCutLabel, getCutFee } from '@/data/cutTypes';
 import deliverySlotsData from '@/data/deliverySlots.json';
 import productsData from '@/data/products.json';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -46,6 +47,7 @@ export default function CheckoutScreen() {
   const subtotal = getSubtotal();
   const deliveryFee = getDeliveryFee();
   const total = getTotal();
+  const cuttingTotal = cartItems.reduce((s, i) => s + getCutFee(i.cutType) * i.quantity, 0);
 
   const handleApplyCoupon = () => {
     const result = applyCoupon(couponInput);
@@ -260,6 +262,11 @@ export default function CheckoutScreen() {
                     {divisible && item.selectedWeight ? formatQuantityLabel(item.selectedWeight, info) : item.unit}
                     {' x '}{item.quantity}
                   </Text>
+                  {item.cutType && (
+                    <View style={styles.cutBadge}>
+                      <Text style={styles.cutBadgeText}>{getCutLabel(item.cutType)}</Text>
+                    </View>
+                  )}
                   {isPOR && (
                     <View style={styles.porBadge}>
                       <Text style={styles.porBadgeText}>Price on Request</Text>
@@ -383,6 +390,12 @@ export default function CheckoutScreen() {
               <Text style={styles.billLabel}>Subtotal</Text>
               <Text style={styles.billValue}>{'\u20B9'}{subtotal}</Text>
             </View>
+            {cuttingTotal > 0 && (
+              <View style={styles.billRow}>
+                <Text style={styles.billLabel}>Cutting Charges</Text>
+                <Text style={styles.billValue}>{'\u20B9'}{cuttingTotal}</Text>
+              </View>
+            )}
             <View style={styles.billRow}>
               <Text style={styles.billLabel}>Delivery Fee</Text>
               <Text style={[styles.billValue, deliveryFee === 0 && { color: COLORS.primary }]}>
@@ -504,6 +517,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start', marginTop: 3,
   },
   porBadgeText: { fontSize: 10, fontWeight: '700', color: COLORS.status.warning },
+  cutBadge: {
+    backgroundColor: '#FFF3E0', borderRadius: RADIUS.sm,
+    paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start', marginTop: 3,
+  },
+  cutBadgeText: { fontSize: 10, fontWeight: '700', color: '#E65100' },
 
   slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   slotCard: {

@@ -1,8 +1,9 @@
 // context/CartContext.tsx
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
-import type { Product, CartItem, OrderType } from '@/types';
+import type { Product, CartItem, OrderType, CutType } from '@/types';
 import couponsData from '@/data/coupons.json';
 import { loadCartState, saveCartState } from '@/src/utils/localJsonStorage';
+import { getCutFee } from '@/data/cutTypes';
 
 // --- Generic unit helpers ---
 export interface UnitInfo {
@@ -81,11 +82,12 @@ interface CartContextType {
   setOrderType: (type: OrderType) => void;
   couponCode: string;
   discount: number;
-  addToCart: (product: Product, qty?: number, weight?: number, brand?: string) => void;
+  addToCart: (product: Product, qty?: number, weight?: number, brand?: string, cutType?: CutType) => void;
   addCustomItem: (name: string, quantity?: number, unit?: string) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   updateWeight: (productId: string, weightGrams: number) => void;
+  updateCutType: (productId: string, cutType: CutType | undefined) => void;
   clearCart: () => void;
   getItemCount: () => number;
   getSubtotal: () => number;
@@ -107,6 +109,7 @@ const CartContext = createContext<CartContextType>({
   removeFromCart: () => {},
   updateQuantity: () => {},
   updateWeight: () => {},
+  updateCutType: () => {},
   clearCart: () => {},
   getItemCount: () => 0,
   getSubtotal: () => 0,
@@ -151,18 +154,18 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, [cartItems, selectedSlot, orderType, couponCode, discount]);
 
-  const addToCart = useCallback((product: Product, qty = 1, weight?: number, brand?: string) => {
+  const addToCart = useCallback((product: Product, qty = 1, weight?: number, brand?: string, cutType?: CutType) => {
     setCartItems(prev => {
       const existing = prev.find(i => i.id === product.id);
       if (existing) {
         return prev.map(i =>
-          i.id === product.id ? { ...i, quantity: i.quantity + qty } : i
+          i.id === product.id ? { ...i, quantity: i.quantity + qty, cutType: cutType ?? i.cutType } : i
         );
       }
       const divisible = isDivisibleProduct(product.unit);
       const selectedWeight = weight ?? (divisible ? parseProductUnit(product.unit).baseValue : undefined);
       const selectedBrand = brand ?? product.brand;
-      return [...prev, { ...product, quantity: qty, selectedWeight, selectedBrand }];
+      return [...prev, { ...product, quantity: qty, selectedWeight, selectedBrand, cutType }];
     });
   }, []);
 
@@ -203,6 +206,12 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     );
   }, []);
 
+  const updateCutType = useCallback((productId: string, cutType: CutType | undefined) => {
+    setCartItems(prev =>
+      prev.map(i => i.id === productId ? { ...i, cutType } : i)
+    );
+  }, []);
+
   const clearCart = useCallback(() => {
     setCartItems([]);
     setSelectedSlot(null);
@@ -215,11 +224,15 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const getItemCount = () => cartItems.reduce((sum, i) => sum + i.quantity, 0);
   const getSubtotal = () => cartItems.reduce((sum, i) => {
     const basePrice = i.price ?? 0;
+    let itemTotal: number;
     if (i.selectedWeight && isDivisibleProduct(i.unit)) {
       const baseValue = parseProductUnit(i.unit).baseValue;
-      return sum + calcSubunitPrice(basePrice, baseValue, i.selectedWeight) * i.quantity;
+      itemTotal = calcSubunitPrice(basePrice, baseValue, i.selectedWeight) * i.quantity;
+    } else {
+      itemTotal = basePrice * i.quantity;
     }
-    return sum + basePrice * i.quantity;
+    itemTotal += getCutFee(i.cutType) * i.quantity;
+    return sum + itemTotal;
   }, 0);
   const getDeliveryFee = () => orderType === 'pickup' ? 0 : (getSubtotal() > 500 ? 0 : 30);
   const getTotal = () => {
@@ -254,6 +267,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       removeFromCart,
       updateQuantity,
       updateWeight,
+      updateCutType,
       clearCart,
       getItemCount,
       getSubtotal,

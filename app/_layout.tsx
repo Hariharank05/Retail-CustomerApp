@@ -85,6 +85,9 @@ function RootLayoutNav() {
         <Stack.Screen name="order-templates" />
         <Stack.Screen name="brand-suggestions" />
         <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="cut-and-ready" />
+        <Stack.Screen name="dish-packs" />
+        <Stack.Screen name="dish-pack-detail" />
       </Stack>
       <FloatingCartBar
         itemCount={cartCount}
